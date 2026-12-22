@@ -107,29 +107,50 @@
             <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-7 text-center">
                 <p class="text-xs font-bold text-sage-dark bg-sage-light inline-block px-3 py-1 rounded-full mb-3">已識別學生身分</p>
                 <h2 class="text-2xl font-black text-ink" id="pin-student-name">王小明</h2>
-                <p class="text-xs text-muted mt-1">請輸入您的 4 位數存摺密碼</p>
-                <div id="pin-dots" class="flex justify-center gap-3 my-6">
-                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
-                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
-                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
-                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
+                <p class="text-xs text-muted mt-1">可直接用鍵盤輸入 4 位密碼，或點選下方數字鍵</p>
+
+                <div class="mt-5 relative">
+                    <input
+                        id="pin-direct-input"
+                        type="password"
+                        inputmode="numeric"
+                        maxlength="4"
+                        autocomplete="off"
+                        placeholder="輸入 4 位數字密碼"
+                        oninput="handleDirectPinInput(this.value)"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();checkPin();}"
+                        class="w-full text-center text-2xl font-black tracking-[0.55em] pl-6 pr-12 py-3 rounded-2xl border-2 border-stone-200 focus:border-sage focus:ring-4 focus:ring-sage/15 outline-none transition"
+                    >
+                    <button type="button" onclick="togglePinVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-xs font-bold text-muted hover:text-ink hover:bg-stone-100">
+                        <span id="pin-eye-label">顯示</span>
+                    </button>
                 </div>
-                <p id="pin-error" class="text-xs font-bold text-coral -mt-3 mb-3 hidden">密碼錯誤，請再試一次</p>
+
+                <div id="pin-dots" class="flex justify-center gap-3 my-4">
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-stone-300 transition"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-stone-300 transition"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-stone-300 transition"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-stone-300 transition"></span>
+                </div>
+                <p id="pin-error" class="text-xs font-bold text-coral -mt-1 mb-3 hidden">密碼錯誤，請再試一次</p>
+
                 <div class="grid grid-cols-3 gap-2.5">
-                    <button type="button" onclick="pressPin('1')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">1</button>
-                    <button type="button" onclick="pressPin('2')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">2</button>
-                    <button type="button" onclick="pressPin('3')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">3</button>
-                    <button type="button" onclick="pressPin('4')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">4</button>
-                    <button type="button" onclick="pressPin('5')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">5</button>
-                    <button type="button" onclick="pressPin('6')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">6</button>
-                    <button type="button" onclick="pressPin('7')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">7</button>
-                    <button type="button" onclick="pressPin('8')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">8</button>
-                    <button type="button" onclick="pressPin('9')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">9</button>
-                    <button type="button" onclick="clearPin()" class="h-14 rounded-2xl bg-coral-light border border-coral/20 font-bold text-sm text-coral-dark">清除</button>
-                    <button type="button" onclick="pressPin('0')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">0</button>
-                    <button type="button" onclick="backspacePin()" class="h-14 rounded-2xl bg-stone-100 border border-stone-200 font-bold text-sm text-ink">退格</button>
+                    <button type="button" onclick="pressPin('1')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">1</button>
+                    <button type="button" onclick="pressPin('2')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">2</button>
+                    <button type="button" onclick="pressPin('3')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">3</button>
+                    <button type="button" onclick="pressPin('4')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">4</button>
+                    <button type="button" onclick="pressPin('5')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">5</button>
+                    <button type="button" onclick="pressPin('6')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">6</button>
+                    <button type="button" onclick="pressPin('7')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">7</button>
+                    <button type="button" onclick="pressPin('8')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">8</button>
+                    <button type="button" onclick="pressPin('9')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">9</button>
+                    <button type="button" onclick="clearPin()" class="py-3 rounded-2xl bg-coral-light border border-coral/20 font-bold text-sm text-coral-dark">清除</button>
+                    <button type="button" onclick="pressPin('0')" class="py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">0</button>
+                    <button type="button" onclick="backspacePin()" class="py-3 rounded-2xl bg-stone-100 border border-stone-200 font-bold text-sm text-ink">退格</button>
                 </div>
-                <button type="button" onclick="goHome()" class="mt-5 text-xs font-bold text-muted hover:text-ink underline">取消，返回首頁</button>
+
+                <button type="button" onclick="checkPin()" class="w-full mt-3 py-3 rounded-2xl bg-sage hover:bg-sage-dark text-white font-bold text-sm shadow-sm transition">確認登入</button>
+                <button type="button" onclick="goHome()" class="mt-4 text-xs font-bold text-muted hover:text-ink underline">取消，返回首頁</button>
             </div>
         </section>
 
@@ -141,6 +162,7 @@
                     <h2 class="text-2xl font-black text-ink">
                         <span id="store-student-name">王小明</span>
                         <span id="store-student-id" class="text-sm font-bold text-muted ml-1">(S01)</span>
+                        <span id="store-student-class" class="text-xs font-bold bg-sage-light text-sage-dark px-2.5 py-0.5 rounded-full ml-1"></span>
                     </h2>
                 </div>
                 <div class="flex items-center gap-4">
@@ -209,20 +231,25 @@
 
             <div id="admin-tabs-bar" class="flex flex-wrap gap-2">
                 <button type="button" data-tab="points" onclick="switchAdminTab('points')" class="admin-tab px-4 py-2 rounded-xl text-sm font-bold border transition">點數登錄（×5仙草幣）</button>
+                <button type="button" data-tab="teachers" onclick="switchAdminTab('teachers')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">導師帳號管理</button>
+                <button type="button" data-tab="students" onclick="switchAdminTab('students')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">學生名單與批次</button>
                 <button type="button" data-tab="gifts" onclick="switchAdminTab('gifts')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">獎品管理與圖片</button>
                 <button type="button" data-tab="lottery" onclick="switchAdminTab('lottery')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">抽獎活動設定</button>
-                <button type="button" data-tab="students" onclick="switchAdminTab('students')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">學生名單匯入</button>
                 <button type="button" data-tab="wishes" onclick="switchAdminTab('wishes')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">許願區審核</button>
                 <button type="button" data-tab="orders" onclick="switchAdminTab('orders')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">兌換與抽獎紀錄</button>
+                <button type="button" data-tab="security" onclick="switchAdminTab('security')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">管理者改密碼</button>
             </div>
 
-            <!-- Tab 1: Points -->
+            <!-- Tab 1: Points (Scoped to teacher's class) -->
             <div id="tab-points" class="admin-panel bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
-                <h3 class="font-black text-ink text-lg">輸入點數 → 自動乘以 5 換成仙草幣</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-black text-ink text-lg">輸入點數 → 自動乘以 5 換成仙草幣</h3>
+                    <span id="t-class-scope-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-sage-light text-sage-dark"></span>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div class="space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-muted mb-1">1. 掃描學生條碼或選擇學生</label>
+                            <label class="block text-xs font-bold text-muted mb-1">1. 掃描學生條碼或選擇本班學生</label>
                             <div class="flex gap-2">
                                 <input id="t-scan-input" type="text" placeholder="掃描條碼..." class="w-32 px-3 py-2 rounded-xl border border-stone-200 text-sm uppercase font-bold" oninput="syncTeacherSelectByBarcode(this.value)">
                                 <select id="t-student-select" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-sm font-bold"></select>
@@ -250,13 +277,100 @@
                         <p id="t-points-msg" class="text-xs font-bold text-sage-dark hidden"></p>
                     </div>
                     <div class="bg-paper rounded-2xl border border-stone-200 p-4">
-                        <h4 class="text-xs font-black text-ink mb-3">最近入帳紀錄</h4>
+                        <h4 class="text-xs font-black text-ink mb-3">本班最近入帳紀錄</h4>
                         <div id="t-point-logs" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tab 2: Gifts -->
+            <!-- Tab 2: Teacher Accounts Management -->
+            <div id="tab-teachers" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
+                <div>
+                    <h3 class="font-black text-ink text-lg">導師帳號管理（新增／改密碼／綁定班級）</h3>
+                    <p class="text-xs text-muted">每位導師登入後只能看到並修改自己綁定班級的學生點數</p>
+                </div>
+                <form onsubmit="handleSaveTeacherAccount(event)" class="bg-paper p-4 rounded-2xl border border-stone-200 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <input id="ta-name" type="text" required placeholder="導師姓名（如：王老師）" class="px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+                    <input id="ta-class" type="text" required placeholder="負責班級（如：6年甲班）" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white">
+                    <input id="ta-pin" type="text" required placeholder="登入密碼（如：2201）" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-mono bg-white">
+                    <button type="submit" class="py-2 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-bold">＋ 新增導師帳號</button>
+                </form>
+                <div class="overflow-x-auto border border-stone-200 rounded-2xl">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-paper text-muted font-bold border-b border-stone-200">
+                            <tr><th class="px-4 py-3">導師姓名</th><th class="px-4 py-3">負責班級</th><th class="px-4 py-3">密碼</th><th class="px-4 py-3 text-right">操作</th></tr>
+                        </thead>
+                        <tbody id="admin-teachers-tbody" class="divide-y divide-stone-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3: Students Batch Import / Edit / Delete -->
+            <div id="tab-students" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-black text-ink text-lg">學生名單管理（批次新增／批次修改／批次刪除）</h3>
+                        <p class="text-xs text-muted">CSV / Excel 欄位：條碼編號, 姓名, 存摺密碼, 初始仙草幣, 班級</p>
+                    </div>
+                    <button type="button" onclick="downloadSampleCSV()" class="px-4 py-2 rounded-xl bg-mustard-light border border-mustard/60 text-ink text-xs font-bold">下載範例 CSV 檔</button>
+                </div>
+
+                <!-- Batch Import -->
+                <div class="bg-paper rounded-2xl border-2 border-dashed border-stone-300 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-ink">
+                        <label class="inline-flex items-center gap-1.5"><input type="radio" name="importMode" value="merge" checked> 合併新增／更新同名條碼</label>
+                        <label class="inline-flex items-center gap-1.5"><input type="radio" name="importMode" value="replace"> 覆蓋重置全校名單</label>
+                    </div>
+                    <input id="student-file-input" type="file" accept=".csv,.xlsx,.xls" onchange="handleStudentFileUpload(event)" class="block w-full text-xs text-muted file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sage file:text-white">
+                    <p id="import-status" class="text-xs font-bold hidden"></p>
+                </div>
+
+                <!-- Manual Single Add -->
+                <form onsubmit="handleManualAddStudent(event)" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                    <input id="m-id" type="text" required placeholder="條碼 (S05)" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold uppercase">
+                    <input id="m-name" type="text" required placeholder="姓名" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <input id="m-class" type="text" required placeholder="班級 (6年甲班)" value="6年甲班" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <input id="m-pin" type="text" required placeholder="密碼" maxlength="8" value="1234" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <input id="m-points" type="number" value="0" placeholder="初始幣" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <button type="submit" class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-ink text-white text-xs font-bold">＋ 單筆新增</button>
+                </form>
+
+                <!-- Batch Edit & Delete Toolbar -->
+                <div class="bg-cream/60 rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center gap-2.5 text-xs">
+                    <span class="font-black text-ink">已勾選 <span id="selected-student-count">0</span> 人：</span>
+                    <input id="batch-class-input" type="text" placeholder="新班級名稱" class="w-28 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white">
+                    <button type="button" onclick="batchUpdateStudents('class')" class="px-3 py-1.5 rounded-lg bg-sage text-white font-bold">批次改班級</button>
+                    <input id="batch-pin-input" type="text" placeholder="新密碼" class="w-24 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white">
+                    <button type="button" onclick="batchUpdateStudents('pin')" class="px-3 py-1.5 rounded-lg bg-ink text-white font-bold">批次改密碼</button>
+                    <input id="batch-coin-input" type="number" placeholder="加減幣數" class="w-24 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white">
+                    <button type="button" onclick="batchUpdateStudents('coins')" class="px-3 py-1.5 rounded-lg bg-mustard-dark text-white font-bold">批次調幣</button>
+                    <button type="button" onclick="batchDeleteStudents()" class="ml-auto px-3.5 py-1.5 rounded-lg bg-coral hover:bg-coral-dark text-white font-bold">批次刪除</button>
+                </div>
+
+                <!-- Filter & Table -->
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="font-bold text-muted">班級篩選：</span>
+                    <select id="student-class-filter" onchange="renderStudentTable()" class="px-3 py-1.5 rounded-lg border border-stone-200 bg-white font-bold"></select>
+                </div>
+                <div class="overflow-x-auto border border-stone-200 rounded-2xl">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-paper text-muted font-bold border-b border-stone-200">
+                            <tr>
+                                <th class="px-3 py-3 w-10"><input type="checkbox" id="select-all-students" onchange="toggleSelectAllStudents(this.checked)"></th>
+                                <th class="px-4 py-3">條碼</th>
+                                <th class="px-4 py-3">姓名</th>
+                                <th class="px-4 py-3">班級</th>
+                                <th class="px-4 py-3">密碼</th>
+                                <th class="px-4 py-3">仙草幣</th>
+                                <th class="px-4 py-3 text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="t-students-tbody" class="divide-y divide-stone-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 4: Gifts -->
             <div id="tab-gifts" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
                 <h3 class="font-black text-ink text-lg">獎品管理（新增／修改／上傳圖片）</h3>
                 <form onsubmit="handleSaveGift(event)" class="bg-paper p-5 rounded-2xl border border-stone-200 space-y-4">
@@ -290,7 +404,7 @@
                 <div id="admin-gifts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
-            <!-- Tab 3: Lottery -->
+            <!-- Tab 5: Lottery -->
             <div id="tab-lottery" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
                 <h3 class="font-black text-ink text-lg">線上抽獎活動設定</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-paper p-5 rounded-2xl border border-stone-200">
@@ -315,55 +429,45 @@
                 </div>
             </div>
 
-            <!-- Tab 4: Students -->
-            <div id="tab-students" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="font-black text-ink text-lg">學生名單管理（CSV / Excel 批次匯入）</h3>
-                        <p class="text-xs text-muted">欄位：條碼編號、姓名、存摺密碼、初始仙草幣</p>
-                    </div>
-                    <button type="button" onclick="downloadSampleCSV()" class="px-4 py-2 rounded-xl bg-mustard-light border border-mustard/60 text-ink text-xs font-bold">下載範例 CSV 檔</button>
-                </div>
-                <div class="bg-paper rounded-2xl border-2 border-dashed border-stone-300 p-5 space-y-4">
-                    <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-ink">
-                        <label class="inline-flex items-center gap-1.5"><input type="radio" name="importMode" value="merge" checked> 合併新增</label>
-                        <label class="inline-flex items-center gap-1.5"><input type="radio" name="importMode" value="replace"> 覆蓋重置</label>
-                    </div>
-                    <input id="student-file-input" type="file" accept=".csv,.xlsx,.xls" onchange="handleStudentFileUpload(event)" class="block w-full text-xs text-muted file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sage file:text-white">
-                    <p id="import-status" class="text-xs font-bold hidden"></p>
-                </div>
-                <form onsubmit="handleManualAddStudent(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                    <input id="m-id" type="text" required placeholder="條碼 (如 S05)" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold uppercase">
-                    <input id="m-name" type="text" required placeholder="姓名" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
-                    <input id="m-pin" type="text" required placeholder="密碼" maxlength="8" value="1234" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
-                    <input id="m-points" type="number" value="0" placeholder="初始仙草幣" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
-                    <button type="submit" class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-ink text-white text-xs font-bold">＋ 新增學生</button>
-                </form>
-                <div class="overflow-x-auto border border-stone-200 rounded-2xl">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-paper text-muted font-bold border-b border-stone-200">
-                            <tr><th class="px-4 py-3">條碼</th><th class="px-4 py-3">姓名</th><th class="px-4 py-3">密碼</th><th class="px-4 py-3">仙草幣餘額</th><th class="px-4 py-3 text-right">操作</th></tr>
-                        </thead>
-                        <tbody id="t-students-tbody" class="divide-y divide-stone-100"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Tab 5: Wishes -->
+            <!-- Tab 6: Wishes -->
             <div id="tab-wishes" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-4">
                 <h3 class="font-black text-ink text-lg">許願區審核與定價（仙草幣）</h3>
                 <div id="t-wishes-list" class="space-y-3"></div>
             </div>
 
-            <!-- Tab 6: Orders -->
+            <!-- Tab 7: Orders -->
             <div id="tab-orders" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-4">
                 <h3 class="font-black text-ink text-lg">學生兌換與抽獎核銷紀錄</h3>
                 <div id="t-orders-list" class="space-y-2.5"></div>
             </div>
+
+            <!-- Tab 8: Admin Password Change -->
+            <div id="tab-security" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-5 max-w-md">
+                <div>
+                    <h3 class="font-black text-ink text-lg">修改校管理者密碼</h3>
+                    <p class="text-xs text-muted">直接於後台替換密碼，無需修改程式碼</p>
+                </div>
+                <form onsubmit="handleChangeAdminPin(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">目前管理者密碼</label>
+                        <input id="sec-old-pin" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">新管理者密碼（至少 4 碼）</label>
+                        <input id="sec-new-pin" type="password" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">再次確認新密碼</label>
+                        <input id="sec-confirm-pin" type="password" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm">
+                    </div>
+                    <p id="sec-msg" class="text-xs font-bold hidden"></p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-coral hover:bg-coral-dark text-white text-sm font-bold">確認替換管理者密碼</button>
+                </form>
+            </div>
         </section>
     </main>
 
-    <!-- Discreet Footer Staff Entry (Hidden from main student card) -->
+    <!-- Discreet Footer Staff Entry -->
     <footer class="w-full py-5 text-center text-xs text-muted/80">
         <button type="button" onclick="openStaffModal()" class="hover:text-ink underline underline-offset-4 transition">
             教職員／管理者登入
@@ -375,7 +479,7 @@
         <div class="bg-white rounded-3xl shadow-xl border border-stone-200 w-full max-w-sm p-6 animate-pop">
             <h3 class="text-lg font-black text-ink text-center">教職員／管理者登入</h3>
             <div class="grid grid-cols-2 gap-2 mt-4">
-                <button type="button" id="staff-role-teacher" onclick="selectStaffRole('teacher')" class="py-2.5 rounded-xl text-xs font-bold border border-sage bg-sage text-white">導師（僅登錄點數）</button>
+                <button type="button" id="staff-role-teacher" onclick="selectStaffRole('teacher')" class="py-2.5 rounded-xl text-xs font-bold border border-sage bg-sage text-white">導師（限本班點數）</button>
                 <button type="button" id="staff-role-admin" onclick="selectStaffRole('admin')" class="py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink">校管理者（全部功能）</button>
             </div>
             <input id="staff-pwd-input" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') verifyStaffLogin()" class="w-full mt-4 text-center text-lg font-bold tracking-widest px-4 py-2.5 rounded-xl border-2 border-stone-200 focus:border-ink outline-none">
@@ -399,16 +503,20 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'xiancao_passbook_v3';
+        const STORAGE_KEY = 'xiancao_passbook_v4';
         const POINT_TO_COIN = 5;
-        const TEACHER_PIN = '1111';
-        const ADMIN_PIN = '9999';
+        const DEFAULT_ADMIN_PIN = '9999';
 
         const DEFAULT_DATA = {
+            adminPin: DEFAULT_ADMIN_PIN,
+            teachers: [
+                { id: 'T1', name: '甲班導師', className: '6年甲班', pin: '1111' },
+                { id: 'T2', name: '乙班導師', className: '6年乙班', pin: '2222' },
+            ],
             students: [
-                { id: 'S01', name: '王小明', pin: '1234', points: 100 },
-                { id: 'S02', name: '陳小花', pin: '1234', points: 200 },
-                { id: 'S03', name: '林大寶', pin: '1234', points: 60 },
+                { id: 'S01', name: '王小明', className: '6年甲班', pin: '1234', points: 100 },
+                { id: 'S02', name: '陳小花', className: '6年甲班', pin: '1234', points: 200 },
+                { id: 'S03', name: '林大寶', className: '6年乙班', pin: '1234', points: 60 },
             ],
             gifts: [
                 { id: 'G01', name: '造型橡皮擦', points: 50, stock: 8, image: 'https://placehold.co/400x260/F4F1DE/3D405B?text=Eraser' },
@@ -434,8 +542,10 @@
 
         let db = loadDB();
         let currentStudent = null;
-        let currentRole = null;
+        let currentRole = null; // 'student' | 'teacher' | 'admin'
+        let currentTeacher = null;
         let selectedStaffRole = 'teacher';
+        let selectedStudentIds = new Set();
         let pinBuffer = '';
         let logoutTimer = null;
         let tempGiftImageData = '';
@@ -443,7 +553,12 @@
         function loadDB() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed.adminPin) parsed.adminPin = DEFAULT_ADMIN_PIN;
+                    if (!Array.isArray(parsed.teachers)) parsed.teachers = DEFAULT_DATA.teachers;
+                    return parsed;
+                }
             } catch (e) {}
             return JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
@@ -459,12 +574,13 @@
         }
         function goHome() {
             if (logoutTimer) { clearInterval(logoutTimer); logoutTimer = null; }
-            currentStudent = null; currentRole = null; pinBuffer = '';
+            currentStudent = null; currentRole = null; currentTeacher = null; pinBuffer = '';
             document.getElementById('role-badge').classList.add('hidden');
             document.getElementById('barcode-input').value = '';
             document.getElementById('scan-error').classList.add('hidden');
             renderQuickStudents();
             showView('view-scan');
+            setTimeout(() => document.getElementById('barcode-input').focus(), 60);
         }
         function openStaffModal() {
             selectedStaffRole = 'teacher';
@@ -490,24 +606,36 @@
         }
         function verifyStaffLogin() {
             const pwd = document.getElementById('staff-pwd-input').value.trim();
-            const expected = selectedStaffRole === 'teacher' ? TEACHER_PIN : ADMIN_PIN;
-            if (pwd !== expected) { document.getElementById('staff-pwd-err').classList.remove('hidden'); return; }
-            closeStaffModal();
-            currentRole = selectedStaffRole;
-            openAdminDashboard(currentRole);
+            const err = document.getElementById('staff-pwd-err');
+            if (selectedStaffRole === 'admin') {
+                if (pwd !== String(db.adminPin)) { err.classList.remove('hidden'); return; }
+                err.classList.add('hidden');
+                currentRole = 'admin';
+                currentTeacher = null;
+                closeStaffModal();
+                openAdminDashboard('admin');
+            } else {
+                const teacher = db.teachers.find(t => String(t.pin) === pwd);
+                if (!teacher) { err.textContent = '查無此導師密碼'; err.classList.remove('hidden'); return; }
+                err.classList.add('hidden');
+                currentRole = 'teacher';
+                currentTeacher = teacher;
+                closeStaffModal();
+                openAdminDashboard('teacher');
+            }
         }
         function openAdminDashboard(role) {
             const badge = document.getElementById('role-badge');
             badge.classList.remove('hidden');
             if (role === 'teacher') {
-                badge.textContent = '導師模式（僅點數登錄）';
-                document.getElementById('admin-header-title').textContent = '導師點數登錄系統';
-                document.getElementById('admin-header-desc').textContent = '輸入點數後系統自動 ×5 換算成仙草幣';
+                badge.textContent = `導師：${currentTeacher.name}（${currentTeacher.className}）`;
+                document.getElementById('admin-header-title').textContent = `${currentTeacher.className} 導師點數登錄`;
+                document.getElementById('admin-header-desc').textContent = '僅可查詢與登錄本班學生點數（自動 ×5 換算仙草幣）';
                 document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
             } else {
                 badge.textContent = '校管理者模式';
                 document.getElementById('admin-header-title').textContent = '校管理者後台';
-                document.getElementById('admin-header-desc').textContent = '擁有全部權限';
+                document.getElementById('admin-header-desc').textContent = '擁有全部權限（導師帳號、批次名單、獎品、抽獎、改密碼）';
                 document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
             }
             showView('view-admin');
@@ -526,6 +654,8 @@
             });
             renderAdminAll();
         }
+
+        // Student Flow
         function renderQuickStudents() {
             document.getElementById('quick-students').innerHTML = db.students.slice(0, 8).map(s =>
                 `<button type="button" onclick="quickSelectStudent('${s.id}')" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-cream border border-stone-200 text-xs font-bold text-ink">${s.id} ${s.name}</button>`
@@ -541,17 +671,37 @@
             currentStudent = found; pinBuffer = '';
             document.getElementById('pin-student-name').textContent = `${found.name} (${found.id})`;
             document.getElementById('pin-error').classList.add('hidden');
+            const inp = document.getElementById('pin-direct-input');
+            inp.type = 'password'; inp.value = '';
+            document.getElementById('pin-eye-label').textContent = '顯示';
             updatePinDots(); showView('view-pin');
+            setTimeout(() => inp.focus(), 60);
+        }
+        function syncPinInput(val) {
+            const digitsOnly = String(val || '').replace(/\D/g, '').slice(0, 4);
+            pinBuffer = digitsOnly;
+            const inp = document.getElementById('pin-direct-input');
+            if (inp.value !== digitsOnly) inp.value = digitsOnly;
+            updatePinDots();
+        }
+        function handleDirectPinInput(val) { syncPinInput(val); if (pinBuffer.length === 4) setTimeout(checkPin, 120); }
+        function togglePinVisibility() {
+            const inp = document.getElementById('pin-direct-input');
+            const isHidden = inp.type === 'password';
+            inp.type = isHidden ? 'text' : 'password';
+            document.getElementById('pin-eye-label').textContent = isHidden ? '隱藏' : '顯示';
+            inp.focus();
         }
         function updatePinDots() {
             document.querySelectorAll('#pin-dots span').forEach((d, i) => {
-                d.className = i < pinBuffer.length ? 'w-4 h-4 rounded-full bg-sage border-2 border-sage scale-110 transition' : 'w-4 h-4 rounded-full border-2 border-stone-300 transition';
+                d.className = i < pinBuffer.length ? 'w-3.5 h-3.5 rounded-full bg-sage border-2 border-sage scale-110 transition' : 'w-3.5 h-3.5 rounded-full border-2 border-stone-300 transition';
             });
         }
-        function pressPin(d) { if (!currentStudent || pinBuffer.length >= 4) return; pinBuffer += d; updatePinDots(); if (pinBuffer.length === 4) setTimeout(checkPin, 120); }
-        function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
-        function clearPin() { pinBuffer = ''; updatePinDots(); }
+        function pressPin(d) { if (!currentStudent || pinBuffer.length >= 4) return; syncPinInput(pinBuffer + d); if (pinBuffer.length === 4) setTimeout(checkPin, 120); }
+        function backspacePin() { syncPinInput(pinBuffer.slice(0, -1)); }
+        function clearPin() { syncPinInput(''); }
         function checkPin() {
+            if (!currentStudent) return;
             if (pinBuffer === String(currentStudent.pin)) {
                 const b = document.getElementById('role-badge'); b.textContent = `學生：${currentStudent.name}`; b.classList.remove('hidden');
                 renderStore(); showView('view-store');
@@ -559,12 +709,13 @@
                 document.getElementById('pin-error').classList.remove('hidden');
                 const w = document.getElementById('pin-dots'); w.classList.add('animate-shake');
                 setTimeout(() => w.classList.remove('animate-shake'), 350);
-                pinBuffer = ''; updatePinDots();
+                syncPinInput(''); document.getElementById('pin-direct-input').focus();
             }
         }
         function renderStore() {
             document.getElementById('store-student-name').textContent = currentStudent.name;
             document.getElementById('store-student-id').textContent = `(${currentStudent.id})`;
+            document.getElementById('store-student-class').textContent = currentStudent.className || '未分班';
             document.getElementById('store-student-points').textContent = currentStudent.points;
             const totalLeft = db.lottery.tiers.reduce((s, t) => s + Math.max(0, t.count), 0);
             document.getElementById('lottery-cost-label').textContent = db.lottery.cost;
@@ -593,7 +744,7 @@
             for (const t of db.lottery.tiers) { if (t.count <= 0) continue; if (rand < t.count) { picked = t; break; } rand -= t.count; }
             if (!picked) return;
             currentStudent.points -= db.lottery.cost; picked.count -= 1;
-            db.orders.unshift({ id: 'L' + Date.now(), time: new Date().toLocaleString('zh-TW'), studentId: currentStudent.id, studentName: currentStudent.name, giftName: `[抽獎] ${picked.name} - ${picked.prize}`, points: db.lottery.cost, delivered: picked.name.includes('唉呀') });
+            db.orders.unshift({ id: 'L' + Date.now(), time: new Date().toLocaleString('zh-TW'), studentId: currentStudent.id, studentName: currentStudent.name, className: currentStudent.className, giftName: `[抽獎] ${picked.name} - ${picked.prize}`, points: db.lottery.cost, delivered: picked.name.includes('唉呀') });
             saveDB();
             document.getElementById('lottery-modal-tier').textContent = picked.name;
             document.getElementById('lottery-modal-prize').textContent = picked.prize;
@@ -606,7 +757,7 @@
             const g = db.gifts.find(x => x.id === id);
             if (!g || g.stock <= 0 || currentStudent.points < g.points) return;
             currentStudent.points -= g.points; g.stock -= 1;
-            db.orders.unshift({ id: 'O' + Date.now(), time: new Date().toLocaleString('zh-TW'), studentId: currentStudent.id, studentName: currentStudent.name, giftName: g.name, points: g.points, delivered: false });
+            db.orders.unshift({ id: 'O' + Date.now(), time: new Date().toLocaleString('zh-TW'), studentId: currentStudent.id, studentName: currentStudent.name, className: currentStudent.className, giftName: g.name, points: g.points, delivered: false });
             saveDB();
             document.getElementById('success-message').textContent = `${currentStudent.name} 成功兌換「${g.name}」（扣除 ${g.points} 仙草幣）`;
             document.getElementById('success-balance').textContent = `${currentStudent.points} 幣`;
@@ -615,25 +766,163 @@
             logoutTimer = setInterval(() => { sec -= 1; document.getElementById('logout-countdown').textContent = sec; if (sec <= 0) goHome(); }, 1000);
         }
         function handleWishSubmit(e) { e.preventDefault(); const inp = document.getElementById('wish-input'); const item = inp.value.trim(); if (!item) return; db.wishes.unshift({ id: 'W' + Date.now(), studentName: currentStudent.name, item, status: '審核中', targetPoints: null }); saveDB(); inp.value = ''; renderStore(); }
+
+        // Admin & Scoped Teacher Rendering
+        function getScopedStudents() {
+            if (currentRole === 'teacher' && currentTeacher) {
+                return db.students.filter(s => s.className === currentTeacher.className);
+            }
+            return db.students;
+        }
+
         function renderAdminAll() {
-            document.getElementById('t-student-select').innerHTML = db.students.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.points} 幣)</option>`).join('');
-            document.getElementById('t-point-logs').innerHTML = db.pointLogs.map(l => `<div class="flex justify-between py-1.5 border-b border-stone-100"><span><b>${l.studentName}</b> ${l.reason} (${l.rawPoints}點→${l.delta}幣)</span><span class="font-black ${l.delta >= 0 ? 'text-sage-dark' : 'text-coral'}">${l.delta >= 0 ? '+' : ''}${l.delta}幣</span></div>`).join('') || '<p class="text-muted">尚無紀錄</p>';
+            const scoped = getScopedStudents();
+            document.getElementById('t-class-scope-pill').textContent = currentRole === 'teacher'
+                ? `權限範圍：僅限 ${currentTeacher.className}`
+                : '權限範圍：全校所有班級';
+            document.getElementById('t-student-select').innerHTML = scoped.map(s =>
+                `<option value="${s.id}">${s.id} - ${s.name} [${s.className || '未分班'}] (${s.points} 幣)</option>`
+            ).join('') || '<option value="">此班級尚無學生</option>';
+
+            const scopedLogs = currentRole === 'teacher' && currentTeacher
+                ? db.pointLogs.filter(l => l.className === currentTeacher.className)
+                : db.pointLogs;
+            document.getElementById('t-point-logs').innerHTML = scopedLogs.map(l =>
+                `<div class="flex justify-between py-1.5 border-b border-stone-100"><span><b>${l.studentName}</b> (${l.className || ''}) ${l.reason} (${l.rawPoints}點→${l.delta}幣)</span><span class="font-black ${l.delta >= 0 ? 'text-sage-dark' : 'text-coral'}">${l.delta >= 0 ? '+' : ''}${l.delta}幣</span></div>`
+            ).join('') || '<p class="text-muted">尚無紀錄</p>';
+
             if (currentRole !== 'admin') return;
+
+            // Teachers accounts
+            document.getElementById('admin-teachers-tbody').innerHTML = db.teachers.map(t =>
+                `<tr>
+                    <td class="px-4 py-2.5 font-bold">${t.name}</td>
+                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-sage-light text-sage-dark font-bold">${t.className}</span></td>
+                    <td class="px-4 py-2.5 font-mono">${t.pin}</td>
+                    <td class="px-4 py-2.5 text-right space-x-2">
+                        <button type="button" onclick="editTeacherPin('${t.id}')" class="text-sage-dark font-bold">改密碼</button>
+                        <button type="button" onclick="deleteTeacherAccount('${t.id}')" class="text-coral font-bold">刪除</button>
+                    </td>
+                </tr>`
+            ).join('');
+
+            // Class filter & students table
+            const classes = ['ALL', ...Array.from(new Set(db.students.map(s => s.className || '未分班')))];
+            const filterSel = document.getElementById('student-class-filter');
+            const prevFilter = filterSel.value || 'ALL';
+            filterSel.innerHTML = classes.map(c => `<option value="${c}">${c === 'ALL' ? '全部班級' : c}</option>`).join('');
+            filterSel.value = classes.includes(prevFilter) ? prevFilter : 'ALL';
+            renderStudentTable();
+
+            // Gifts
             document.getElementById('admin-gifts-list').innerHTML = db.gifts.map(g => `<div class="bg-paper rounded-2xl border border-stone-200 p-3 flex flex-col gap-2"><img src="${g.image}" class="w-full h-28 object-cover rounded-xl bg-white"><div class="flex justify-between"><div><p class="font-bold text-sm">${g.name}</p><p class="text-xs text-muted">${g.points} 幣｜庫存 ${g.stock}</p></div><div class="flex gap-2 text-xs font-bold"><button type="button" onclick="editGift('${g.id}')" class="text-sage-dark">編輯</button><button type="button" onclick="deleteGift('${g.id}')" class="text-coral">刪除</button></div></div></div>`).join('');
+            // Lottery
             document.getElementById('l-cost-input').value = db.lottery.cost;
             document.getElementById('admin-lottery-list').innerHTML = db.lottery.tiers.map(t => `<div class="grid grid-cols-12 gap-2 items-center bg-paper p-3 rounded-xl border border-stone-200"><input id="lt-name-${t.id}" value="${t.name}" class="col-span-3 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white"><input id="lt-prize-${t.id}" value="${t.prize}" class="col-span-6 px-2.5 py-1.5 rounded-lg border text-xs bg-white"><input id="lt-count-${t.id}" type="number" min="0" value="${t.count}" class="col-span-3 px-2.5 py-1.5 rounded-lg border text-xs font-black text-center bg-white"></div>`).join('');
-            document.getElementById('t-students-tbody').innerHTML = db.students.map(s => `<tr><td class="px-4 py-2.5 font-bold">${s.id}</td><td class="px-4 py-2.5">${s.name}</td><td class="px-4 py-2.5 font-mono">${s.pin}</td><td class="px-4 py-2.5 font-black text-sage-dark">${s.points} 幣</td><td class="px-4 py-2.5 text-right"><button type="button" onclick="deleteStudent('${s.id}')" class="text-coral font-bold">刪除</button></td></tr>`).join('');
+            // Wishes
             document.getElementById('t-wishes-list').innerHTML = db.wishes.map(w => `<div class="p-4 rounded-2xl bg-paper border flex flex-wrap items-center justify-between gap-2"><p class="font-bold text-sm">${w.item} <span class="text-xs text-muted">(${w.studentName})</span></p><div class="flex gap-2"><select id="w-status-${w.id}" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white"><option ${w.status==='審核中'?'selected':''}>審核中</option><option ${w.status==='準備上架'?'selected':''}>準備上架</option><option ${w.status==='已上架'?'selected':''}>已上架</option></select><input id="w-pts-${w.id}" type="number" value="${w.targetPoints||''}" placeholder="幣" class="w-20 px-2 py-1.5 rounded-lg border text-xs"><button type="button" onclick="updateWish('${w.id}')" class="px-3 py-1.5 rounded-lg bg-sage text-white text-xs font-bold">儲存</button></div></div>`).join('');
-            document.getElementById('t-orders-list').innerHTML = db.orders.map(o => `<div class="p-3.5 rounded-2xl bg-paper border flex items-center justify-between gap-3 text-xs"><div><p class="font-bold">${o.studentName} ${o.giftName} (-${o.points} 幣)</p><p class="text-muted">${o.time}</p></div><button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領取':'標記已領取'}</button></div>`).join('');
+            // Orders
+            document.getElementById('t-orders-list').innerHTML = db.orders.map(o => `<div class="p-3.5 rounded-2xl bg-paper border flex items-center justify-between gap-3 text-xs"><div><p class="font-bold">${o.studentName} [${o.className || ''}] ${o.giftName} (-${o.points} 幣)</p><p class="text-muted">${o.time}</p></div><button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領取':'標記已領取'}</button></div>`).join('');
         }
-        function syncTeacherSelectByBarcode(v) { const f = db.students.find(s => s.id.toUpperCase() === v.trim().toUpperCase()); if (f) document.getElementById('t-student-select').value = f.id; }
+
+        function renderStudentTable() {
+            const filter = document.getElementById('student-class-filter').value;
+            const rows = filter === 'ALL' ? db.students : db.students.filter(s => (s.className || '未分班') === filter);
+            document.getElementById('t-students-tbody').innerHTML = rows.map(s => `
+                <tr class="hover:bg-paper/60">
+                    <td class="px-3 py-2.5"><input type="checkbox" class="stu-check" value="${s.id}" ${selectedStudentIds.has(s.id) ? 'checked' : ''} onchange="toggleStudentSelect('${s.id}', this.checked)"></td>
+                    <td class="px-4 py-2.5 font-bold">${s.id}</td>
+                    <td class="px-4 py-2.5">${s.name}</td>
+                    <td class="px-4 py-2.5">${s.className || '未分班'}</td>
+                    <td class="px-4 py-2.5 font-mono">${s.pin}</td>
+                    <td class="px-4 py-2.5 font-black text-sage-dark">${s.points} 幣</td>
+                    <td class="px-4 py-2.5 text-right"><button type="button" onclick="deleteStudent('${s.id}')" class="text-coral font-bold">刪除</button></td>
+                </tr>
+            `).join('');
+            updateSelectedCount();
+        }
+        function toggleStudentSelect(id, checked) { if (checked) selectedStudentIds.add(id); else selectedStudentIds.delete(id); updateSelectedCount(); }
+        function toggleSelectAllStudents(checked) {
+            document.querySelectorAll('.stu-check').forEach(cb => { cb.checked = checked; if (checked) selectedStudentIds.add(cb.value); else selectedStudentIds.delete(cb.value); });
+            updateSelectedCount();
+        }
+        function updateSelectedCount() { document.getElementById('selected-student-count').textContent = selectedStudentIds.size; }
+
+        function batchUpdateStudents(type) {
+            if (!selectedStudentIds.size) return alert('請先勾選學生');
+            let count = 0;
+            db.students.forEach(s => {
+                if (!selectedStudentIds.has(s.id)) return;
+                if (type === 'class') {
+                    const v = document.getElementById('batch-class-input').value.trim();
+                    if (!v) return; s.className = v; count++;
+                } else if (type === 'pin') {
+                    const v = document.getElementById('batch-pin-input').value.trim();
+                    if (!v) return; s.pin = v; count++;
+                } else if (type === 'coins') {
+                    const v = parseInt(document.getElementById('batch-coin-input').value, 10);
+                    if (isNaN(v)) return; s.points = Math.max(0, s.points + v); count++;
+                }
+            });
+            if (!count) return alert('請先輸入要批次修改的內容');
+            saveDB(); renderAdminAll(); alert(`已批次更新 ${count} 位學生`);
+        }
+        function batchDeleteStudents() {
+            if (!selectedStudentIds.size) return alert('請先勾選學生');
+            if (!confirm(`確定批次刪除已勾選的 ${selectedStudentIds.size} 位學生？`)) return;
+            db.students = db.students.filter(s => !selectedStudentIds.has(s.id));
+            selectedStudentIds.clear(); saveDB(); renderAdminAll();
+        }
+
+        // Teacher Accounts CRUD
+        function handleSaveTeacherAccount(e) {
+            e.preventDefault();
+            const name = document.getElementById('ta-name').value.trim();
+            const className = document.getElementById('ta-class').value.trim();
+            const pin = document.getElementById('ta-pin').value.trim();
+            if (!name || !className || !pin) return;
+            if (db.teachers.some(t => t.pin === pin)) return alert('此密碼已被其他導師使用，請換一組');
+            db.teachers.push({ id: 'T' + Date.now(), name, className, pin });
+            saveDB(); e.target.reset(); renderAdminAll();
+        }
+        function editTeacherPin(id) {
+            const t = db.teachers.find(x => x.id === id); if (!t) return;
+            const nextPin = prompt(`請輸入 ${t.name}（${t.className}）的新密碼：`, t.pin);
+            if (!nextPin || !nextPin.trim()) return;
+            t.pin = nextPin.trim(); saveDB(); renderAdminAll();
+        }
+        function deleteTeacherAccount(id) {
+            if (!confirm('確定刪除此導師帳號？')) return;
+            db.teachers = db.teachers.filter(t => t.id !== id); saveDB(); renderAdminAll();
+        }
+
+        // Admin Password Change
+        function handleChangeAdminPin(e) {
+            e.preventDefault();
+            const oldP = document.getElementById('sec-old-pin').value.trim();
+            const newP = document.getElementById('sec-new-pin').value.trim();
+            const confP = document.getElementById('sec-confirm-pin').value.trim();
+            const msg = document.getElementById('sec-msg');
+            if (oldP !== String(db.adminPin)) { msg.textContent = '目前密碼不正確'; msg.className = 'text-xs font-bold text-coral'; msg.classList.remove('hidden'); return; }
+            if (newP !== confP) { msg.textContent = '兩次輸入的新密碼不一致'; msg.className = 'text-xs font-bold text-coral'; msg.classList.remove('hidden'); return; }
+            db.adminPin = newP; saveDB();
+            e.target.reset();
+            msg.textContent = '校管理者密碼已更新，下次登入請使用新密碼！';
+            msg.className = 'text-xs font-bold text-sage-dark'; msg.classList.remove('hidden');
+        }
+
+        function syncTeacherSelectByBarcode(v) {
+            const scoped = getScopedStudents();
+            const f = scoped.find(s => s.id.toUpperCase() === v.trim().toUpperCase());
+            if (f) document.getElementById('t-student-select').value = f.id;
+        }
         function setPointDelta(n) { document.getElementById('t-points-input').value = n; updateCoinPreview(); }
-        function updateCoinPreview() { const r = parseInt(document.getElementById('t-points-input').value, 10) || 0; const c = r * POINT_TO_COIN; const el = document.getElementById('t-coin-preview'); el.textContent = `${c>=0?'+':''}${c} 仙草幣`; }
+        function updateCoinPreview() { const r = parseInt(document.getElementById('t-points-input').value, 10) || 0; const c = r * POINT_TO_COIN; document.getElementById('t-coin-preview').textContent = `${c>=0?'+':''}${c} 仙草幣`; }
         function handleTeacherAddPoints() {
             const id = document.getElementById('t-student-select').value, raw = parseInt(document.getElementById('t-points-input').value, 10), reason = document.getElementById('t-reason-input').value.trim() || '導師登錄';
-            const s = db.students.find(x => x.id === id); if (!s || isNaN(raw)) return;
+            const s = getScopedStudents().find(x => x.id === id); if (!s || isNaN(raw)) return;
             const delta = raw * POINT_TO_COIN; s.points = Math.max(0, s.points + delta);
-            db.pointLogs.unshift({ studentId: s.id, studentName: s.name, rawPoints: raw, delta, reason, time: new Date().toLocaleTimeString('zh-TW') });
+            db.pointLogs.unshift({ studentId: s.id, studentName: s.name, className: s.className, rawPoints: raw, delta, reason, time: new Date().toLocaleTimeString('zh-TW') });
             saveDB(); const msg = document.getElementById('t-points-msg'); msg.textContent = `已為 ${s.name} 登錄 ${raw} 點（${delta>=0?'+':''}${delta} 幣），餘額 ${s.points} 幣`; msg.classList.remove('hidden'); renderAdminAll();
         }
         function handleGiftImageUpload(e) {
@@ -660,9 +949,15 @@
         function saveLotteryTiers() { db.lottery.tiers.forEach(t => { t.name = document.getElementById(`lt-name-${t.id}`).value.trim() || t.name; t.prize = document.getElementById(`lt-prize-${t.id}`).value.trim() || t.prize; t.count = Math.max(0, parseInt(document.getElementById(`lt-count-${t.id}`).value, 10) || 0); }); saveDB(); alert('已儲存抽獎設定'); }
         function updateWish(id) { const w = db.wishes.find(x => x.id === id); if (!w) return; w.status = document.getElementById(`w-status-${id}`).value; const p = parseInt(document.getElementById(`w-pts-${id}`).value, 10); w.targetPoints = isNaN(p) ? null : p; saveDB(); renderAdminAll(); }
         function toggleOrderDelivered(id) { const o = db.orders.find(x => x.id === id); if (!o) return; o.delivered = !o.delivered; saveDB(); renderAdminAll(); }
-        function handleManualAddStudent(e) { e.preventDefault(); const id = document.getElementById('m-id').value.trim().toUpperCase(), name = document.getElementById('m-name').value.trim(), pin = document.getElementById('m-pin').value.trim() || '1234', points = parseInt(document.getElementById('m-points').value, 10) || 0; const ex = db.students.find(s => s.id.toUpperCase() === id); if (ex) { ex.name = name; ex.pin = pin; } else db.students.push({ id, name, pin, points }); saveDB(); e.target.reset(); renderAdminAll(); }
-        function deleteStudent(id) { if (!confirm(`刪除 ${id}？`)) return; db.students = db.students.filter(s => s.id !== id); saveDB(); renderAdminAll(); }
-        function downloadSampleCSV() { const csv = '\uFEFF條碼編號,姓名,存摺密碼,初始仙草幣\nS01,王小明,1234,100\nS02,陳小花,5678,200'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = '學生名單範例.csv'; a.click(); }
+        function handleManualAddStudent(e) {
+            e.preventDefault();
+            const id = document.getElementById('m-id').value.trim().toUpperCase(), name = document.getElementById('m-name').value.trim(), className = document.getElementById('m-class').value.trim() || '未分班', pin = document.getElementById('m-pin').value.trim() || '1234', points = parseInt(document.getElementById('m-points').value, 10) || 0;
+            const ex = db.students.find(s => s.id.toUpperCase() === id);
+            if (ex) { ex.name = name; ex.className = className; ex.pin = pin; } else db.students.push({ id, name, className, pin, points });
+            saveDB(); e.target.reset(); document.getElementById('m-class').value = className; renderAdminAll();
+        }
+        function deleteStudent(id) { if (!confirm(`刪除 ${id}？`)) return; db.students = db.students.filter(s => s.id !== id); selectedStudentIds.delete(id); saveDB(); renderAdminAll(); }
+        function downloadSampleCSV() { const csv = '\uFEFF條碼編號,姓名,存摺密碼,初始仙草幣,班級\nS01,王小明,1234,100,6年甲班\nS02,陳小花,5678,200,6年甲班\nS03,林大寶,0000,60,6年乙班'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = '學生名單範例.csv'; a.click(); }
         function handleStudentFileUpload(e) {
             const f = e.target.files[0]; if (!f) return; const status = document.getElementById('import-status'); const mode = document.querySelector('input[name="importMode"]:checked').value; const r = new FileReader();
             r.onload = evt => {
@@ -674,11 +969,11 @@
                         if (!row || row.length < 2) return;
                         const c0 = String(row[0] || '').trim(), c1 = String(row[1] || '').trim();
                         if (!c0 || !c1 || (idx === 0 && (c0.includes('條碼') || c1.includes('姓名')))) return;
-                        parsed.push({ id: c0.toUpperCase(), name: c1, pin: String(row[2] || '1234').trim(), points: parseInt(row[3], 10) || 0 });
+                        parsed.push({ id: c0.toUpperCase(), name: c1, pin: String(row[2] || '1234').trim(), points: parseInt(row[3], 10) || 0, className: String(row[4] || '未分班').trim() || '未分班' });
                     });
                     if (!parsed.length) { status.textContent = '找不到有效資料'; status.className = 'text-xs font-bold text-coral'; status.classList.remove('hidden'); return; }
                     if (mode === 'replace') db.students = parsed;
-                    else parsed.forEach(p => { const ex = db.students.find(s => s.id.toUpperCase() === p.id); if (ex) { ex.name = p.name; ex.pin = p.pin; } else db.students.push(p); });
+                    else parsed.forEach(p => { const ex = db.students.find(s => s.id.toUpperCase() === p.id); if (ex) { ex.name = p.name; ex.pin = p.pin; ex.className = p.className; } else db.students.push(p); });
                     saveDB(); renderAdminAll(); status.textContent = `匯入成功（共 ${db.students.length} 人）`; status.className = 'text-xs font-bold text-sage-dark'; status.classList.remove('hidden');
                 } catch { status.textContent = '解析失敗'; status.className = 'text-xs font-bold text-coral'; status.classList.remove('hidden'); }
                 e.target.value = '';
