@@ -253,7 +253,10 @@
                     <h2 id="admin-header-title" class="text-xl font-black text-ink">校管理者後台</h2>
                     <p id="admin-header-desc" class="text-xs text-muted">資料自動儲存在本機瀏覽器（localStorage）</p>
                 </div>
-                <button type="button" onclick="goHome()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-ink">登出並返回首頁</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="resetAllDataAndLogs()" class="admin-only px-3.5 py-2 rounded-xl bg-coral-light hover:bg-coral text-coral-dark hover:text-white text-xs font-bold border border-coral/30 transition">全部恢復重置（清紀錄）</button>
+                    <button type="button" onclick="goHome()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-ink">登出並返回首頁</button>
+                </div>
             </div>
 
             <div id="admin-tabs-bar" class="flex flex-wrap gap-2">
@@ -302,7 +305,6 @@
                         </div>
                         <button type="button" onclick="handleTeacherAddPoints()" class="w-full py-3 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm">確認換算並寫入仙草幣</button>
 
-                        <!-- Point-Based Correction -> Auto Recalculate Coins -->
                         <div class="pt-4 border-t border-stone-100 space-y-2.5">
                             <label class="block text-xs font-black text-ink">輸錯直接修正點數（系統自動 ×5 重算仙草幣）</label>
                             <div class="flex gap-2 items-center">
@@ -463,17 +465,29 @@
                 <div id="admin-gifts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
-            <!-- Tab 5: Lottery Schedule, Items, Photos & Batch Draw -->
+            <!-- Tab 5: Lottery Schedule, Auto Allocation, Items, Photos & Batch Draw -->
             <div id="tab-lottery" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 class="font-black text-ink text-lg">線上抽獎活動設定（限時購券＋每人限中 1 份）</h3>
+                        <h3 class="font-black text-ink text-lg">線上抽獎活動設定（限時購券＋自動配額＋每人限中 1 份）</h3>
                         <p class="text-xs text-muted">設定開放時間、未開放提示文字、獎項照片與自動／手動開獎模式</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="admin-lottery-status-pill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
                         <button type="button" onclick="executeBatchLotteryDraw(true)" class="px-4 py-2 rounded-xl bg-coral hover:bg-coral-dark text-white text-xs font-bold">立即執行批次抽獎</button>
                         <button type="button" onclick="startNewLotteryRound()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold">開啟下一期（清空已售券）</button>
+                    </div>
+                </div>
+
+                <!-- Auto Allocation Bar -->
+                <div class="bg-mustard-light/60 border border-mustard/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                        <p class="font-black text-ink">依參加人數自動配定名額</p>
+                        <p class="text-muted">一鍵按比例分配各獎項數量，之後仍可手動微調再抽獎</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="l-participants-input" type="number" min="5" value="30" class="w-24 px-3 py-2 rounded-xl border border-stone-200 bg-white font-black text-center">
+                        <button type="button" onclick="autoAllocateLottery()" class="px-4 py-2 rounded-xl bg-coral hover:bg-coral-dark text-white font-bold">一鍵自動配定</button>
                     </div>
                 </div>
 
@@ -540,7 +554,10 @@
 
             <!-- Tab 7: Orders -->
             <div id="tab-orders" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-4">
-                <h3 class="font-black text-ink text-lg">學生兌換與抽獎核銷紀錄</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-black text-ink text-lg">學生兌換與抽獎核銷紀錄</h3>
+                    <button type="button" onclick="clearOperationLogsOnly()" class="px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold">僅清除操作紀錄</button>
+                </div>
                 <div id="t-orders-list" class="space-y-2.5"></div>
             </div>
 
@@ -595,8 +612,8 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'xiancao_passbook_v8';
-        const PREV_KEYS = ['xiancao_passbook_v7', 'xiancao_passbook_v6', 'xiancao_passbook_v5'];
+        const STORAGE_KEY = 'xiancao_passbook_v9';
+        const PREV_KEYS = ['xiancao_passbook_v8', 'xiancao_passbook_v7', 'xiancao_passbook_v6', 'xiancao_passbook_v5'];
         const POINT_TO_COIN = 5;
         const DEFAULT_ADMIN_PIN = '9999';
 
@@ -676,6 +693,27 @@
         function saveDB() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
             catch (e) { alert('瀏覽器儲存空間已滿，請減少上傳過大的圖片！'); }
+        }
+
+        function clearOperationLogsOnly() {
+            if (!confirm('確定清除所有點數入帳紀錄與兌換／抽獎紀錄？（學生名單與餘額會保留）')) return;
+            db.pointLogs = [];
+            db.orders = [];
+            db.lottery.results = [];
+            saveDB();
+            renderAdminAll();
+            alert('已清除所有操作紀錄');
+        }
+
+        function resetAllDataAndLogs() {
+            if (!confirm('確定要「全部恢復重置」嗎？這會刪除所有操作紀錄、抽獎券與開獎名單，並還原預設資料。')) return;
+            PREV_KEYS.concat(STORAGE_KEY).forEach(k => localStorage.removeItem(k));
+            db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            selectedStudentIds.clear();
+            selectedTeacherIds.clear();
+            saveDB();
+            renderAdminAll();
+            alert('已完成全部恢復重置，並清除所有操作紀錄');
         }
 
         function getLotteryWindowState() {
@@ -861,7 +899,6 @@
             saveDB(); renderStore(); alert(`成功購買 ${qty} 張抽獎券！`);
         }
 
-        // Batch Lottery: weighted by ticket count, strictly ONE prize per student
         function executeBatchLotteryDraw(showAlert) {
             if (!db.lottery.ticketPool.length) {
                 if (showAlert) alert('目前沒有已售出的抽獎券可抽');
@@ -893,6 +930,26 @@
             if (showAlert) alert(`批次開獎完成！共抽出 ${results.length} 份獎項（每位同學限中 1 份）。`);
         }
 
+        function autoAllocateLottery() {
+            const tot = parseInt(document.getElementById('l-participants-input').value, 10);
+            if (isNaN(tot) || tot < 5) return alert('請輸入至少 5 人');
+            const tiers = db.lottery.tiers;
+            if (!tiers.length) return;
+            const ratios = [0.05, 0.1, 0.2, 0.35];
+            let assigned = 0;
+            tiers.forEach((t, i) => {
+                if (i < tiers.length - 1) {
+                    const r = ratios[i] ?? 0.1;
+                    t.count = Math.max(1, Math.round(tot * r));
+                    assigned += t.count;
+                } else {
+                    t.count = Math.max(0, tot - assigned);
+                }
+            });
+            saveDB(); renderAdminAll();
+            alert(`已依 ${tot} 人自動配定各獎項名額`);
+        }
+
         function startNewLotteryRound() {
             if (!confirm('確定開啟下一期？這會清空本期已售抽獎券與開獎名單，並重置為未開獎。')) return;
             db.lottery.round += 1;
@@ -915,7 +972,6 @@
         }
         function handleWishSubmit(e) { e.preventDefault(); const inp = document.getElementById('wish-input'); const item = inp.value.trim(); if (!item) return; db.wishes.unshift({ id: 'W' + Date.now(), studentName: currentStudent.name, item, status: '審核中', targetPoints: null }); saveDB(); inp.value = ''; renderStore(); }
 
-        // Admin Rendering & Point-Based Correction
         function getScopedStudents() { return (currentRole === 'teacher' && currentTeacher) ? db.students.filter(s => s.className === currentTeacher.className) : db.students; }
         function syncDirectPointsSelect() {
             const s = getScopedStudents().find(x => x.id === document.getElementById('t-student-select').value);
@@ -982,7 +1038,7 @@
 
             document.getElementById('admin-gifts-list').innerHTML = db.gifts.map(g => `<div class="bg-paper rounded-2xl border border-stone-200 p-3 flex flex-col gap-2"><img src="${g.image}" class="w-full h-28 object-cover rounded-xl bg-white"><div class="flex justify-between"><div><p class="font-bold text-sm">${g.name}</p><p class="text-xs text-muted">${g.points} 幣｜庫存 ${g.stock}</p></div><div class="flex gap-2 text-xs font-bold"><button type="button" onclick="editGift('${g.id}')" class="text-sage-dark">編輯</button><button type="button" onclick="deleteGift('${g.id}')" class="text-coral">刪除</button></div></div></div>`).join('');
             document.getElementById('t-wishes-list').innerHTML = db.wishes.map(w => `<div class="p-4 rounded-2xl bg-paper border flex flex-wrap items-center justify-between gap-2"><p class="font-bold text-sm">${w.item} <span class="text-xs text-muted">(${w.studentName})</span></p><div class="flex gap-2"><select id="w-status-${w.id}" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white"><option ${w.status==='審核中'?'selected':''}>審核中</option><option ${w.status==='準備上架'?'selected':''}>準備上架</option><option ${w.status==='已上架'?'selected':''}>已上架</option></select><input id="w-pts-${w.id}" type="number" value="${w.targetPoints||''}" placeholder="幣" class="w-20 px-2 py-1.5 rounded-lg border text-xs"><button type="button" onclick="updateWish('${w.id}')" class="px-3 py-1.5 rounded-lg bg-sage text-white text-xs font-bold">儲存</button></div></div>`).join('');
-            document.getElementById('t-orders-list').innerHTML = db.orders.map(o => `<div class="p-3.5 rounded-2xl bg-paper border flex items-center justify-between gap-3 text-xs"><div><p class="font-bold">${o.studentName} [${o.className || ''}] ${o.giftName} (-${o.points} 幣)</p><p class="text-muted">${o.time}</p></div><button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領取':'標記已領取'}</button></div>`).join('');
+            document.getElementById('t-orders-list').innerHTML = db.orders.map(o => `<div class="p-3.5 rounded-2xl bg-paper border flex items-center justify-between gap-3 text-xs"><div><p class="font-bold">${o.studentName} [${o.className || ''}] ${o.giftName} (-${o.points} 幣)</p><p class="text-muted">${o.time}</p></div><button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領取':'標記已領取'}</button></div>`).join('') || '<p class="text-xs text-muted">尚無紀錄</p>';
         }
 
         function saveLotterySchedule() {
@@ -1060,7 +1116,6 @@
             saveDB(); renderAdminAll();
         }
 
-        // Teachers & Students Batch
         function toggleTeacherSelect(id, c) { if (c) selectedTeacherIds.add(id); else selectedTeacherIds.delete(id); updateSelectedTeacherCount(); }
         function toggleSelectAllTeachers(c) { document.querySelectorAll('.tch-check').forEach(cb => { cb.checked = c; if (c) selectedTeacherIds.add(cb.value); else selectedTeacherIds.delete(cb.value); }); updateSelectedTeacherCount(); }
         function updateSelectedTeacherCount() { document.getElementById('selected-teacher-count').textContent = selectedTeacherIds.size; }
