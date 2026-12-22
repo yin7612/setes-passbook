@@ -803,3 +803,143 @@
             if (!student || isNaN(delta)) return;
 
             student.points += delta;
+            if (student.points < 0) student.points = 0;
+            db.pointLogs.unshift({
+                studentId: student.id,
+                studentName: student.name,
+                delta,
+                reason,
+                time: new Date().toLocaleTimeString('zh-TW')
+            });
+            saveDB();
+
+            const msg = document.getElementById('t-points-msg');
+            msg.textContent = `已更新 ${student.name} 點數（${delta >= 0 ? '+' : ''}${delta}），目前餘額：${student.points} 點`;
+            msg.classList.remove('hidden');
+            renderTeacherAll();
+        }
+
+        function updateWish(id) {
+            const w = db.wishes.find(x => x.id === id);
+            if (!w) return;
+            w.status = document.getElementById(`w-status-${id}`).value;
+            const pts = parseInt(document.getElementById(`w-pts-${id}`).value, 10);
+            w.targetPoints = isNaN(pts) ? null : pts;
+            saveDB();
+            renderTeacherAll();
+        }
+
+        function toggleOrderDelivered(id) {
+            const o = db.orders.find(x => x.id === id);
+            if (!o) return;
+            o.delivered = !o.delivered;
+            saveDB();
+            renderTeacherAll();
+        }
+
+        function handleManualAddStudent(e) {
+            e.preventDefault();
+            const id = document.getElementById('m-id').value.trim().toUpperCase();
+            const name = document.getElementById('m-name').value.trim();
+            const pin = document.getElementById('m-pin').value.trim() || '1234';
+            const points = parseInt(document.getElementById('m-points').value, 10) || 0;
+            const existing = db.students.find(s => s.id.toUpperCase() === id);
+            if (existing) {
+                existing.name = name;
+                existing.pin = pin;
+            } else {
+                db.students.push({ id, name, pin, points });
+            }
+            saveDB();
+            e.target.reset();
+            document.getElementById('m-pin').value = '1234';
+            document.getElementById('m-points').value = '0';
+            renderTeacherAll();
+        }
+
+        function deleteStudent(id) {
+            if (!confirm(`確定要刪除條碼 ${id} 的學生嗎？`)) return;
+            db.students = db.students.filter(s => s.id !== id);
+            saveDB();
+            renderTeacherAll();
+        }
+
+        function downloadSampleCSV() {
+            const csv = '\uFEFF條碼編號,姓名,存摺密碼,初始點數\nS01,王小明,1234,25\nS02,陳小花,5678,40\nS03,林大寶,0000,15';
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '學生名單範例.csv';
+            a.click();
+        }
+
+        function handleStudentFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const status = document.getElementById('import-status');
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+                    const parsed = [];
+                    rows.forEach((r, idx) => {
+                        if (!r || r.length < 2) return;
+                        const c0 = String(r[0] || '').trim();
+                        const c1 = String(r[1] || '').trim();
+                        if (!c0 || !c1) return;
+                        // Skip header row
+                        if (idx === 0 && (c0.includes('條碼') || c0.toLowerCase().includes('id') || c1.includes('姓名'))) return;
+                        parsed.push({
+                            id: c0.toUpperCase(),
+                            name: c1,
+                            pin: String(r[2] !== undefined && r[2] !== '' ? r[2] : '1234').trim(),
+                            points: parseInt(r[3], 10) || 0
+                        });
+                    });
+
+                    if (parsed.length === 0) {
+                        status.textContent = '匯入失敗：檔案內找不到有效的學生資料。';
+                        status.className = 'text-xs font-bold text-coral';
+                        status.classList.remove('hidden');
+                        return;
+                    }
+
+                    if (mode === 'replace') {
+                        db.students = parsed;
+                    } else {
+                        parsed.forEach(p => {
+                            const ex = db.students.find(s => s.id.toUpperCase() === p.id);
+                            if (ex) {
+                                ex.name = p.name;
+                                ex.pin = p.pin;
+                            } else {
+                                db.students.push(p);
+                            }
+                        });
+                    }
+                    saveDB();
+                    renderTeacherAll();
+                    status.textContent = `匯入成功！共處理 ${parsed.length} 筆學生資料（目前全班共 ${db.students.length} 人）。`;
+                    status.className = 'text-xs font-bold text-sage-dark';
+                    status.classList.remove('hidden');
+                } catch (err) {
+                    status.textContent = '檔案解析失敗，請確認格式為 CSV 或 Excel (.xlsx/.xls)。';
+                    status.className = 'text-xs font-bold text-coral';
+                    status.classList.remove('hidden');
+                }
+                e.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Init
+        goHome();
+    </script>
+</body>
+</html>
