@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>仙草榮譽存摺｜仙草幣兌換與線上抽獎</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS (xlsx) for CSV / Excel import -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -16,27 +13,13 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'] },
                     colors: {
                         paper: '#FDFBF7',
                         cream: '#F4F1DE',
-                        sage: {
-                            light: '#E9EFE6',
-                            DEFAULT: '#81B29A',
-                            dark: '#588157',
-                        },
-                        coral: {
-                            light: '#FDE8E1',
-                            DEFAULT: '#E07A5F',
-                            dark: '#C85A3D',
-                        },
-                        mustard: {
-                            light: '#FDF6E3',
-                            DEFAULT: '#F2CC8F',
-                            dark: '#D4A359',
-                        },
+                        sage: { light: '#E9EFE6', DEFAULT: '#81B29A', dark: '#588157' },
+                        coral: { light: '#FDE8E1', DEFAULT: '#E07A5F', dark: '#C85A3D' },
+                        mustard: { light: '#FDF6E3', DEFAULT: '#F2CC8F', dark: '#D4A359' },
                         ink: '#3D405B',
                         muted: '#7A7D96'
                     }
@@ -58,24 +41,19 @@
         }
         .animate-shake { animation: shake 0.35s ease-in-out; }
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.94) translateY(6px); }
+            0% { opacity: 0; transform: scale(0.95) translateY(6px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
-        .animate-pop { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes bouncePulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.08); }
-        }
-        .animate-lottery { animation: bouncePulse 0.4s infinite; }
+        .animate-pop { animation: popIn 0.2s ease-out forwards; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-mustard/40">
 
-    <!-- Top Brand Bar (No admin buttons shown to students) -->
-    <header class="w-full bg-white/85 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
+    <!-- Top Brand Bar -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
-                <div class="w-10 h-10 rounded-2xl bg-sage-light flex items-center justify-center text-sage-dark shadow-sm border border-sage/20">
+                <div class="w-10 h-10 rounded-2xl bg-sage-light flex items-center justify-center text-sage-dark border border-sage/20">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                     </svg>
@@ -92,36 +70,143 @@
     <!-- Main Container -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
 
-        <!-- VIEW 1: Role-Based Login Home -->
+        <!-- VIEW 1: Student Barcode Scan Only -->
         <section id="view-scan" class="max-w-lg mx-auto animate-pop">
-            <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 overflow-hidden">
-                <!-- Role Switcher Tabs -->
-                <div class="grid grid-cols-3 border-b border-stone-200 bg-paper text-sm font-bold">
-                    <button type="button" id="login-tab-student" onclick="switchLoginRole('student')" class="py-3.5 transition border-b-2 border-sage text-sage-dark bg-white">
-                        學生登入
-                    </button>
-                    <button type="button" id="login-tab-teacher" onclick="switchLoginRole('teacher')" class="py-3.5 transition border-b-2 border-transparent text-muted hover:text-ink">
-                        老師登入
-                    </button>
-                    <button type="button" id="login-tab-admin" onclick="switchLoginRole('admin')" class="py-3.5 transition border-b-2 border-transparent text-muted hover:text-ink">
-                        校管理者
-                    </button>
+            <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-7 sm:p-9 text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-mustard-light border border-mustard/50 flex items-center justify-center text-mustard-dark">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h1v12H4V6zm3 0h2v12H7V6zm4 0h1v12h-1V6zm3 0h2v12h-2V6zm4 0h2v12h-2V6z"></path>
+                    </svg>
                 </div>
+                <h2 class="text-2xl font-black text-ink">請掃描榮譽條碼</h2>
+                <p class="text-sm text-muted mt-1.5">1 點 = 5 仙草幣｜掃碼後輸入密碼即可查詢與兌換</p>
 
-                <!-- Student Login Panel -->
-                <div id="login-panel-student" class="p-7 sm:p-9 text-center">
-                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-mustard-light border border-mustard/50 flex items-center justify-center text-mustard-dark">
-                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h1v12H4V6zm3 0h2v12H7V6zm4 0h1v12h-1V6zm3 0h2v12h-2V6zm4 0h2v12h-2V6z"></path>
-                        </svg>
+                <form onsubmit="handleScanSubmit(event)" class="mt-6">
+                    <input
+                        id="barcode-input"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="例如：S01"
+                        class="w-full text-center text-xl font-bold tracking-widest uppercase px-4 py-3.5 rounded-2xl border-2 border-stone-200 focus:border-sage focus:ring-4 focus:ring-sage/15 outline-none transition"
+                    >
+                    <p id="scan-error" class="text-xs font-bold text-coral mt-2 hidden"></p>
+                    <button type="submit" class="w-full mt-4 py-3.5 rounded-2xl bg-sage hover:bg-sage-dark text-white font-bold text-base shadow-sm transition active:scale-[0.98]">
+                        下一步：輸入存摺密碼
+                    </button>
+                </form>
+
+                <div class="mt-7 pt-5 border-t border-stone-100 text-left">
+                    <p class="text-xs font-bold text-muted mb-2.5">測試用快速帶入：</p>
+                    <div id="quick-students" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: Student PIN Verification -->
+        <section id="view-pin" class="max-w-sm mx-auto hidden animate-pop">
+            <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-7 text-center">
+                <p class="text-xs font-bold text-sage-dark bg-sage-light inline-block px-3 py-1 rounded-full mb-3">已識別學生身分</p>
+                <h2 class="text-2xl font-black text-ink" id="pin-student-name">王小明</h2>
+                <p class="text-xs text-muted mt-1">請輸入您的 4 位數存摺密碼</p>
+                <div id="pin-dots" class="flex justify-center gap-3 my-6">
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 transition"></span>
+                </div>
+                <p id="pin-error" class="text-xs font-bold text-coral -mt-3 mb-3 hidden">密碼錯誤，請再試一次</p>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" onclick="pressPin('1')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">1</button>
+                    <button type="button" onclick="pressPin('2')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">2</button>
+                    <button type="button" onclick="pressPin('3')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">3</button>
+                    <button type="button" onclick="pressPin('4')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">4</button>
+                    <button type="button" onclick="pressPin('5')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">5</button>
+                    <button type="button" onclick="pressPin('6')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">6</button>
+                    <button type="button" onclick="pressPin('7')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">7</button>
+                    <button type="button" onclick="pressPin('8')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">8</button>
+                    <button type="button" onclick="pressPin('9')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">9</button>
+                    <button type="button" onclick="clearPin()" class="h-14 rounded-2xl bg-coral-light border border-coral/20 font-bold text-sm text-coral-dark">清除</button>
+                    <button type="button" onclick="pressPin('0')" class="h-14 rounded-2xl bg-paper hover:bg-cream border border-stone-200 font-bold text-xl text-ink">0</button>
+                    <button type="button" onclick="backspacePin()" class="h-14 rounded-2xl bg-stone-100 border border-stone-200 font-bold text-sm text-ink">退格</button>
+                </div>
+                <button type="button" onclick="goHome()" class="mt-5 text-xs font-bold text-muted hover:text-ink underline">取消，返回首頁</button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Student Store, Lottery & Wish Pool -->
+        <section id="view-store" class="hidden space-y-8 animate-pop">
+            <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold text-muted">歡迎回來</p>
+                    <h2 class="text-2xl font-black text-ink">
+                        <span id="store-student-name">王小明</span>
+                        <span id="store-student-id" class="text-sm font-bold text-muted ml-1">(S01)</span>
+                    </h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="bg-mustard-light border border-mustard/60 rounded-2xl px-5 py-2.5 text-center">
+                        <p class="text-[11px] font-bold text-mustard-dark">可用仙草幣</p>
+                        <p class="text-3xl font-black text-ink leading-tight"><span id="store-student-points">0</span> <span class="text-sm font-bold">幣</span></p>
                     </div>
-                    <h2 class="text-2xl font-black text-ink">請掃描榮譽條碼</h2>
-                    <p class="text-sm text-muted mt-1.5">1 點 = 5 仙草幣｜掃碼後輸入密碼即可查詢與兌換</p>
+                    <button type="button" onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold">登出</button>
+                </div>
+            </div>
 
-                    <form onsubmit="handleScanSubmit(event)" class="mt-6">
-                        <input
-                            id="barcode-input"
-                            type="text"
-                            autocomplete="off"
-                            placeholder="例如：S01"
-                            class="w-full text-center text-xl font-bold tracking-widest uppercase px-4 py-3.5 rounded-2xl border-2 border-stone-200 focus:border-sage focus:ring-4 focus:ring-sage/15 outline-none transition
+            <div class="bg-gradient-to-br from-mustard-light via-white to-coral-light rounded-3xl border border-mustard/60 shadow-sm p-6 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-coral text-white text-[11px] font-bold mb-1.5">線上抽獎活動</span>
+                        <h3 class="text-xl font-black text-ink">仙草幸運大抽獎</h3>
+                        <p class="text-xs text-muted mt-0.5">每次抽獎花費 <span id="lottery-cost-label" class="font-black text-coral">20</span> 仙草幣｜獎池剩餘 <span id="lottery-total-left" class="font-black text-ink">0</span> 籤</p>
+                    </div>
+                    <button id="btn-draw-lottery" type="button" onclick="drawLottery()" class="px-6 py-3.5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-black text-base shadow-sm">試試手氣！立即抽獎</button>
+                </div>
+                <div id="lottery-prizes-preview" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-black text-ink">禮物兌換商店</h3>
+                    <span class="text-xs text-muted">使用仙草幣直接兌換</span>
+                </div>
+                <div id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 sm:p-7">
+                <h3 class="text-lg font-black text-ink mb-1">班級許願池看板</h3>
+                <p class="text-xs text-muted mb-4">寫下你想要的禮物，校管理者審核定價後會標示目標仙草幣！</p>
+                <form onsubmit="handleWishSubmit(event)" class="flex flex-col sm:flex-row gap-2.5 mb-6">
+                    <input id="wish-input" type="text" required placeholder="輸入想要的禮物名稱" class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:border-sage">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm">送出許願</button>
+                </form>
+                <div id="wish-board" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: Checkout Success Countdown -->
+        <section id="view-success" class="max-w-md mx-auto hidden animate-pop">
+            <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-8 text-center">
+                <h2 class="text-2xl font-black text-ink">兌換成功！</h2>
+                <p id="success-message" class="text-sm text-muted mt-2"></p>
+                <div class="mt-5 p-4 rounded-2xl bg-paper border border-stone-200">
+                    <p class="text-xs text-muted">剩餘仙草幣</p>
+                    <p id="success-balance" class="text-3xl font-black text-ink mt-0.5">0 幣</p>
+                </div>
+                <p class="text-xs font-bold text-sage-dark mt-5">系統將於 <span id="logout-countdown">4</span> 秒後自動登出</p>
+                <button type="button" onclick="goHome()" class="mt-3 px-5 py-2 rounded-xl bg-stone-100 text-xs font-bold text-ink">立即返回首頁</button>
+            </div>
+        </section>
+
+        <!-- VIEW 5: Teacher / School Admin Dashboard -->
+        <section id="view-admin" class="hidden space-y-6 animate-pop">
+            <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 id="admin-header-title" class="text-xl font-black text-ink">校管理者後台</h2>
+                    <p id="admin-header-desc" class="text-xs text-muted">資料自動儲存在本機瀏覽器（localStorage）</p>
+                </div>
+                <button type="button" onclick="goHome()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-ink">登出並返回首頁</button>
+            </div>
+
+            <div id="admin-tabs-bar" class="flex flex-wrap gap-2">
+                <button type="button" data-tab="points" onclick="switchAdminTab('points')" class="admin-tab px-4 py-2 rounded-xl text-sm font-bold border transition">點數登錄（×5仙草幣）</button>
+                <button type="button" data-tab="gifts" onclick="switch
