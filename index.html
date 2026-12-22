@@ -209,4 +209,483 @@
 
             <div id="admin-tabs-bar" class="flex flex-wrap gap-2">
                 <button type="button" data-tab="points" onclick="switchAdminTab('points')" class="admin-tab px-4 py-2 rounded-xl text-sm font-bold border transition">點數登錄（×5仙草幣）</button>
-                <button type="button" data-tab="gifts" onclick="switch
+                <button type="button" data-tab="gifts" onclick="switchAdminTab('gifts')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">獎品管理與圖片</button>
+                <button type="button" data-tab="lottery" onclick="switchAdminTab('lottery')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">抽獎活動設定</button>
+                <button type="button" data-tab="students" onclick="switchAdminTab('students')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">學生名單匯入</button>
+                <button type="button" data-tab="wishes" onclick="switchAdminTab('wishes')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">許願區審核</button>
+                <button type="button" data-tab="orders" onclick="switchAdminTab('orders')" class="admin-tab admin-only px-4 py-2 rounded-xl text-sm font-bold border transition">兌換與抽獎紀錄</button>
+            </div>
+
+            <!-- Tab 1: Points -->
+            <div id="tab-points" class="admin-panel bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
+                <h3 class="font-black text-ink text-lg">輸入點數 → 自動乘以 5 換成仙草幣</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-muted mb-1">1. 掃描學生條碼或選擇學生</label>
+                            <div class="flex gap-2">
+                                <input id="t-scan-input" type="text" placeholder="掃描條碼..." class="w-32 px-3 py-2 rounded-xl border border-stone-200 text-sm uppercase font-bold" oninput="syncTeacherSelectByBarcode(this.value)">
+                                <select id="t-student-select" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-sm font-bold"></select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted mb-1">2. 輸入點數（自動 ×5 轉為仙草幣）</label>
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <button type="button" onclick="setPointDelta(1)" class="px-3 py-1.5 rounded-lg bg-sage-light text-sage-dark font-bold text-xs">+1 點 (5幣)</button>
+                                <button type="button" onclick="setPointDelta(2)" class="px-3 py-1.5 rounded-lg bg-sage-light text-sage-dark font-bold text-xs">+2 點 (10幣)</button>
+                                <button type="button" onclick="setPointDelta(5)" class="px-3 py-1.5 rounded-lg bg-sage-light text-sage-dark font-bold text-xs">+5 點 (25幣)</button>
+                                <button type="button" onclick="setPointDelta(-1)" class="px-3 py-1.5 rounded-lg bg-coral-light text-coral-dark font-bold text-xs">-1 點 (-5幣)</button>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input id="t-points-input" type="number" value="2" oninput="updateCoinPreview()" class="w-28 px-3.5 py-2 rounded-xl border border-stone-200 text-base font-black text-center">
+                                <span class="text-sm font-bold text-muted">點 × 5 ＝</span>
+                                <span id="t-coin-preview" class="text-lg font-black text-sage-dark bg-sage-light px-3.5 py-1.5 rounded-xl">+10 仙草幣</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted mb-1">3. 原因備註</label>
+                            <input id="t-reason-input" type="text" value="每週貼紙結算" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm">
+                        </div>
+                        <button type="button" onclick="handleTeacherAddPoints()" class="w-full py-3 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm">確認換算並寫入仙草幣</button>
+                        <p id="t-points-msg" class="text-xs font-bold text-sage-dark hidden"></p>
+                    </div>
+                    <div class="bg-paper rounded-2xl border border-stone-200 p-4">
+                        <h4 class="text-xs font-black text-ink mb-3">最近入帳紀錄</h4>
+                        <div id="t-point-logs" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Gifts -->
+            <div id="tab-gifts" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
+                <h3 class="font-black text-ink text-lg">獎品管理（新增／修改／上傳圖片）</h3>
+                <form onsubmit="handleSaveGift(event)" class="bg-paper p-5 rounded-2xl border border-stone-200 space-y-4">
+                    <input type="hidden" id="g-edit-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-muted mb-1">獎品名稱</label>
+                            <input id="g-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted mb-1">售價（仙草幣）</label>
+                            <input id="g-price" type="number" min="1" required value="50" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm font-bold bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-muted mb-1">庫存數量</label>
+                            <input id="g-stock" type="number" min="0" required value="10" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm font-bold bg-white">
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-muted mb-1">上傳獎品圖片（自動壓縮）</label>
+                            <input id="g-image-file" type="file" accept="image/*" onchange="handleGiftImageUpload(event)" class="block w-full text-xs text-muted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-ink file:text-white">
+                        </div>
+                        <img id="g-image-preview" src="" alt="" class="w-16 h-16 rounded-xl object-cover border border-stone-200 bg-white hidden">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" id="g-submit-btn" class="px-5 py-2.5 rounded-xl bg-sage text-white text-xs font-bold">＋ 新增獎品</button>
+                        <button type="button" id="g-cancel-btn" onclick="resetGiftForm()" class="hidden px-4 py-2.5 rounded-xl bg-stone-200 text-ink text-xs font-bold">取消編輯</button>
+                    </div>
+                </form>
+                <div id="admin-gifts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Tab 3: Lottery -->
+            <div id="tab-lottery" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
+                <h3 class="font-black text-ink text-lg">線上抽獎活動設定</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-paper p-5 rounded-2xl border border-stone-200">
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">每次抽獎金額（仙草幣）</label>
+                        <div class="flex gap-2">
+                            <input id="l-cost-input" type="number" min="1" class="w-28 px-3 py-2 rounded-xl border border-stone-200 text-sm font-black bg-white">
+                            <button type="button" onclick="saveLotteryCost()" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold">更新金額</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">依參加人數自動配定名額</label>
+                        <div class="flex gap-2">
+                            <input id="l-participants-input" type="number" min="5" value="30" class="w-28 px-3 py-2 rounded-xl border border-stone-200 text-sm font-black bg-white">
+                            <button type="button" onclick="autoAllocateLottery()" class="px-4 py-2 rounded-xl bg-coral text-white text-xs font-bold">一鍵自動配定</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="admin-lottery-list" class="space-y-2.5"></div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="saveLotteryTiers()" class="px-6 py-2.5 rounded-xl bg-ink text-white text-xs font-bold">儲存所有抽獎名額與獎品</button>
+                </div>
+            </div>
+
+            <!-- Tab 4: Students -->
+            <div id="tab-students" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-black text-ink text-lg">學生名單管理（CSV / Excel 批次匯入）</h3>
+                        <p class="text-xs text-muted">欄位：條碼編號、姓名、存摺密碼、初始仙草幣</p>
+                    </div>
+                    <button type="button" onclick="downloadSampleCSV()" class="px-4 py-2 rounded-xl bg-mustard-light border border-mustard/60 text-ink text-xs font-bold">下載範例 CSV 檔</button>
+                </div>
+                <div class="bg-paper rounded-2xl border-2 border-dashed border-stone-300 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-ink">
+                        <label class="inline-flex items-center gap-1.5"><input type="radio" name="importMode" value="merge" checked> 合併新增</label>
+                        <label class="inline-flex items-center gap-1.5"><input type="radio" name="importMode" value="replace"> 覆蓋重置</label>
+                    </div>
+                    <input id="student-file-input" type="file" accept=".csv,.xlsx,.xls" onchange="handleStudentFileUpload(event)" class="block w-full text-xs text-muted file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sage file:text-white">
+                    <p id="import-status" class="text-xs font-bold hidden"></p>
+                </div>
+                <form onsubmit="handleManualAddStudent(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <input id="m-id" type="text" required placeholder="條碼 (如 S05)" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold uppercase">
+                    <input id="m-name" type="text" required placeholder="姓名" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <input id="m-pin" type="text" required placeholder="密碼" maxlength="8" value="1234" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <input id="m-points" type="number" value="0" placeholder="初始仙草幣" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <button type="submit" class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-ink text-white text-xs font-bold">＋ 新增學生</button>
+                </form>
+                <div class="overflow-x-auto border border-stone-200 rounded-2xl">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-paper text-muted font-bold border-b border-stone-200">
+                            <tr><th class="px-4 py-3">條碼</th><th class="px-4 py-3">姓名</th><th class="px-4 py-3">密碼</th><th class="px-4 py-3">仙草幣餘額</th><th class="px-4 py-3 text-right">操作</th></tr>
+                        </thead>
+                        <tbody id="t-students-tbody" class="divide-y divide-stone-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 5: Wishes -->
+            <div id="tab-wishes" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-4">
+                <h3 class="font-black text-ink text-lg">許願區審核與定價（仙草幣）</h3>
+                <div id="t-wishes-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Tab 6: Orders -->
+            <div id="tab-orders" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-4">
+                <h3 class="font-black text-ink text-lg">學生兌換與抽獎核銷紀錄</h3>
+                <div id="t-orders-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Discreet Footer Staff Entry (Hidden from main student card) -->
+    <footer class="w-full py-5 text-center text-xs text-muted/80">
+        <button type="button" onclick="openStaffModal()" class="hover:text-ink underline underline-offset-4 transition">
+            教職員／管理者登入
+        </button>
+    </footer>
+
+    <!-- Staff Role Login Modal -->
+    <div id="modal-staff-login" class="fixed inset-0 bg-ink/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-stone-200 w-full max-w-sm p-6 animate-pop">
+            <h3 class="text-lg font-black text-ink text-center">教職員／管理者登入</h3>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button type="button" id="staff-role-teacher" onclick="selectStaffRole('teacher')" class="py-2.5 rounded-xl text-xs font-bold border border-sage bg-sage text-white">導師（僅登錄點數）</button>
+                <button type="button" id="staff-role-admin" onclick="selectStaffRole('admin')" class="py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink">校管理者（全部功能）</button>
+            </div>
+            <input id="staff-pwd-input" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') verifyStaffLogin()" class="w-full mt-4 text-center text-lg font-bold tracking-widest px-4 py-2.5 rounded-xl border-2 border-stone-200 focus:border-ink outline-none">
+            <p id="staff-pwd-err" class="text-xs font-bold text-coral mt-2 text-center hidden">密碼錯誤</p>
+            <div class="flex gap-2 mt-5">
+                <button type="button" onclick="closeStaffModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-xs font-bold text-ink">取消</button>
+                <button type="button" onclick="verifyStaffLogin()" class="flex-1 py-2.5 rounded-xl bg-ink text-xs font-bold text-white">登入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lottery Result Modal -->
+    <div id="modal-lottery-result" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-stone-200 w-full max-w-sm p-7 text-center animate-pop">
+            <p class="text-xs font-bold text-coral bg-coral-light inline-block px-3 py-1 rounded-full mb-3">抽獎結果揭曉</p>
+            <h3 id="lottery-modal-tier" class="text-2xl font-black text-ink"></h3>
+            <p id="lottery-modal-prize" class="text-base font-bold text-sage-dark mt-2"></p>
+            <p id="lottery-modal-balance" class="text-xs text-muted mt-4"></p>
+            <button type="button" onclick="closeLotteryModal()" class="w-full mt-6 py-3 rounded-2xl bg-sage text-white font-bold text-sm">回到商店</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'xiancao_passbook_v3';
+        const POINT_TO_COIN = 5;
+        const TEACHER_PIN = '1111';
+        const ADMIN_PIN = '9999';
+
+        const DEFAULT_DATA = {
+            students: [
+                { id: 'S01', name: '王小明', pin: '1234', points: 100 },
+                { id: 'S02', name: '陳小花', pin: '1234', points: 200 },
+                { id: 'S03', name: '林大寶', pin: '1234', points: 60 },
+            ],
+            gifts: [
+                { id: 'G01', name: '造型橡皮擦', points: 50, stock: 8, image: 'https://placehold.co/400x260/F4F1DE/3D405B?text=Eraser' },
+                { id: 'G02', name: '可愛貼紙組', points: 75, stock: 5, image: 'https://placehold.co/400x260/E9EFE6/588157?text=Stickers' },
+                { id: 'G03', name: '文青筆記本', points: 125, stock: 3, image: 'https://placehold.co/400x260/FDE8E1/C85A3D?text=Notebook' },
+            ],
+            wishes: [
+                { id: 'W1', studentName: '王小明', item: '鬼滅之刃橡皮擦', status: '準備上架', targetPoints: 150 },
+            ],
+            lottery: {
+                cost: 20,
+                tiers: [
+                    { id: 'L1', name: '特等獎', prize: '超豪華文具禮盒', count: 1 },
+                    { id: 'L2', name: '一獎', prize: '精緻自動鉛筆組', count: 2 },
+                    { id: 'L3', name: '二獎', prize: '可愛造型便利貼', count: 5 },
+                    { id: 'L4', name: '三獎', prize: '仙草小貼紙一張', count: 7 },
+                    { id: 'L5', name: '唉呀！下次手氣會更好', prize: '謝謝參與，繼續加油！', count: 15 },
+                ]
+            },
+            orders: [],
+            pointLogs: []
+        };
+
+        let db = loadDB();
+        let currentStudent = null;
+        let currentRole = null;
+        let selectedStaffRole = 'teacher';
+        let pinBuffer = '';
+        let logoutTimer = null;
+        let tempGiftImageData = '';
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        function saveDB() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+            catch (e) { alert('瀏覽器儲存空間已滿，請減少上傳過大的圖片！'); }
+        }
+        function showView(viewId) {
+            ['view-scan', 'view-pin', 'view-store', 'view-success', 'view-admin'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+        function goHome() {
+            if (logoutTimer) { clearInterval(logoutTimer); logoutTimer = null; }
+            currentStudent = null; currentRole = null; pinBuffer = '';
+            document.getElementById('role-badge').classList.add('hidden');
+            document.getElementById('barcode-input').value = '';
+            document.getElementById('scan-error').classList.add('hidden');
+            renderQuickStudents();
+            showView('view-scan');
+        }
+        function openStaffModal() {
+            selectedStaffRole = 'teacher';
+            selectStaffRole('teacher');
+            document.getElementById('staff-pwd-input').value = '';
+            document.getElementById('staff-pwd-err').classList.add('hidden');
+            const m = document.getElementById('modal-staff-login');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            setTimeout(() => document.getElementById('staff-pwd-input').focus(), 60);
+        }
+        function closeStaffModal() {
+            const m = document.getElementById('modal-staff-login');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function selectStaffRole(role) {
+            selectedStaffRole = role;
+            document.getElementById('staff-role-teacher').className = role === 'teacher'
+                ? 'py-2.5 rounded-xl text-xs font-bold border border-sage bg-sage text-white'
+                : 'py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink';
+            document.getElementById('staff-role-admin').className = role === 'admin'
+                ? 'py-2.5 rounded-xl text-xs font-bold border border-coral bg-coral text-white'
+                : 'py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink';
+        }
+        function verifyStaffLogin() {
+            const pwd = document.getElementById('staff-pwd-input').value.trim();
+            const expected = selectedStaffRole === 'teacher' ? TEACHER_PIN : ADMIN_PIN;
+            if (pwd !== expected) { document.getElementById('staff-pwd-err').classList.remove('hidden'); return; }
+            closeStaffModal();
+            currentRole = selectedStaffRole;
+            openAdminDashboard(currentRole);
+        }
+        function openAdminDashboard(role) {
+            const badge = document.getElementById('role-badge');
+            badge.classList.remove('hidden');
+            if (role === 'teacher') {
+                badge.textContent = '導師模式（僅點數登錄）';
+                document.getElementById('admin-header-title').textContent = '導師點數登錄系統';
+                document.getElementById('admin-header-desc').textContent = '輸入點數後系統自動 ×5 換算成仙草幣';
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+            } else {
+                badge.textContent = '校管理者模式';
+                document.getElementById('admin-header-title').textContent = '校管理者後台';
+                document.getElementById('admin-header-desc').textContent = '擁有全部權限';
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+            }
+            showView('view-admin');
+            switchAdminTab('points');
+            updateCoinPreview();
+        }
+        function switchAdminTab(tab) {
+            if (currentRole === 'teacher' && tab !== 'points') return;
+            document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.admin-tab').forEach(btn => {
+                const extra = btn.classList.contains('admin-only') ? 'admin-only' : '';
+                btn.className = btn.dataset.tab === tab
+                    ? `admin-tab ${extra} px-4 py-2 rounded-xl text-sm font-bold border border-sage bg-sage text-white`
+                    : `admin-tab ${extra} px-4 py-2 rounded-xl text-sm font-bold border border-stone-200 bg-white text-ink hover:bg-cream`;
+            });
+            renderAdminAll();
+        }
+        function renderQuickStudents() {
+            document.getElementById('quick-students').innerHTML = db.students.slice(0, 8).map(s =>
+                `<button type="button" onclick="quickSelectStudent('${s.id}')" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-cream border border-stone-200 text-xs font-bold text-ink">${s.id} ${s.name}</button>`
+            ).join('');
+        }
+        function quickSelectStudent(id) { document.getElementById('barcode-input').value = id; handleScanById(id); }
+        function handleScanSubmit(e) { e.preventDefault(); handleScanById(document.getElementById('barcode-input').value.trim().toUpperCase()); }
+        function handleScanById(code) {
+            const err = document.getElementById('scan-error');
+            const found = db.students.find(s => s.id.toUpperCase() === code);
+            if (!found) { err.textContent = `找不到條碼「${code}」`; err.classList.remove('hidden'); return; }
+            err.classList.add('hidden');
+            currentStudent = found; pinBuffer = '';
+            document.getElementById('pin-student-name').textContent = `${found.name} (${found.id})`;
+            document.getElementById('pin-error').classList.add('hidden');
+            updatePinDots(); showView('view-pin');
+        }
+        function updatePinDots() {
+            document.querySelectorAll('#pin-dots span').forEach((d, i) => {
+                d.className = i < pinBuffer.length ? 'w-4 h-4 rounded-full bg-sage border-2 border-sage scale-110 transition' : 'w-4 h-4 rounded-full border-2 border-stone-300 transition';
+            });
+        }
+        function pressPin(d) { if (!currentStudent || pinBuffer.length >= 4) return; pinBuffer += d; updatePinDots(); if (pinBuffer.length === 4) setTimeout(checkPin, 120); }
+        function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+        function clearPin() { pinBuffer = ''; updatePinDots(); }
+        function checkPin() {
+            if (pinBuffer === String(currentStudent.pin)) {
+                const b = document.getElementById('role-badge'); b.textContent = `學生：${currentStudent.name}`; b.classList.remove('hidden');
+                renderStore(); showView('view-store');
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+                const w = document.getElementById('pin-dots'); w.classList.add('animate-shake');
+                setTimeout(() => w.classList.remove('animate-shake'), 350);
+                pinBuffer = ''; updatePinDots();
+            }
+        }
+        function renderStore() {
+            document.getElementById('store-student-name').textContent = currentStudent.name;
+            document.getElementById('store-student-id').textContent = `(${currentStudent.id})`;
+            document.getElementById('store-student-points').textContent = currentStudent.points;
+            const totalLeft = db.lottery.tiers.reduce((s, t) => s + Math.max(0, t.count), 0);
+            document.getElementById('lottery-cost-label').textContent = db.lottery.cost;
+            document.getElementById('lottery-total-left').textContent = totalLeft;
+            const drawBtn = document.getElementById('btn-draw-lottery');
+            drawBtn.disabled = totalLeft <= 0 || currentStudent.points < db.lottery.cost;
+            drawBtn.textContent = totalLeft <= 0 ? '獎池已抽完' : (currentStudent.points < db.lottery.cost ? `仙草幣不足 (需 ${db.lottery.cost} 幣)` : `試試手氣！(${db.lottery.cost} 仙草幣)`);
+            document.getElementById('lottery-prizes-preview').innerHTML = db.lottery.tiers.map(t =>
+                `<div class="bg-white/90 rounded-2xl border border-stone-200/80 p-3 text-center"><p class="text-xs font-black text-ink truncate">${t.name}</p><p class="text-[11px] text-muted truncate mt-0.5">${t.prize}</p><p class="text-[11px] font-bold mt-1 ${t.count > 0 ? 'text-sage-dark' : 'text-coral'}">剩 ${t.count} 名</p></div>`
+            ).join('');
+            document.getElementById('gifts-grid').innerHTML = db.gifts.map(g => {
+                const out = g.stock <= 0, low = currentStudent.points < g.points;
+                const btn = out ? `<button disabled class="w-full py-2.5 rounded-xl bg-stone-200 text-stone-500 font-bold text-sm">已兌換完畢</button>`
+                    : low ? `<button disabled class="w-full py-2.5 rounded-xl bg-stone-100 text-muted font-bold text-sm">還差 ${g.points - currentStudent.points} 仙草幣</button>`
+                    : `<button type="button" onclick="redeemGift('${g.id}')" class="w-full py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm">確認兌換</button>`;
+                return `<div class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-sm flex flex-col"><img src="${g.image || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift'}" class="w-full h-40 object-cover bg-paper"><div class="p-4 flex-1 flex flex-col"><div class="flex justify-between gap-2 mb-3"><h4 class="font-bold text-ink">${g.name}</h4><span class="px-2.5 py-0.5 rounded-full bg-mustard-light text-mustard-dark font-black text-xs">${g.points} 幣</span></div><p class="text-xs text-muted mb-4">剩餘庫存：${g.stock}</p><div class="mt-auto">${btn}</div></div></div>`;
+            }).join('');
+            document.getElementById('wish-board').innerHTML = db.wishes.map(w =>
+                `<div class="p-3.5 rounded-2xl bg-paper border border-stone-200 flex items-center justify-between gap-3"><div><p class="text-sm font-bold text-ink">${w.item}</p><p class="text-[11px] text-muted">許願人：${w.studentName}</p></div><div class="text-right"><span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cream text-ink">${w.status}</span>${w.targetPoints ? `<p class="text-xs font-black text-coral mt-1">目標：${w.targetPoints} 幣</p>` : ''}</div></div>`
+            ).join('');
+        }
+        function drawLottery() {
+            const totalLeft = db.lottery.tiers.reduce((s, t) => s + Math.max(0, t.count), 0);
+            if (totalLeft <= 0 || currentStudent.points < db.lottery.cost) return;
+            let rand = Math.floor(Math.random() * totalLeft), picked = null;
+            for (const t of db.lottery.tiers) { if (t.count <= 0) continue; if (rand < t.count) { picked = t; break; } rand -= t.count; }
+            if (!picked) return;
+            currentStudent.points -= db.lottery.cost; picked.count -= 1;
+            db.orders.unshift({ id: 'L' + Date.now(), time: new Date().toLocaleString('zh-TW'), studentId: currentStudent.id, studentName: currentStudent.name, giftName: `[抽獎] ${picked.name} - ${picked.prize}`, points: db.lottery.cost, delivered: picked.name.includes('唉呀') });
+            saveDB();
+            document.getElementById('lottery-modal-tier').textContent = picked.name;
+            document.getElementById('lottery-modal-prize').textContent = picked.prize;
+            document.getElementById('lottery-modal-balance').textContent = `已扣除 ${db.lottery.cost} 仙草幣，剩餘 ${currentStudent.points} 仙草幣`;
+            const m = document.getElementById('modal-lottery-result'); m.classList.remove('hidden'); m.classList.add('flex');
+            renderStore();
+        }
+        function closeLotteryModal() { const m = document.getElementById('modal-lottery-result'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function redeemGift(id) {
+            const g = db.gifts.find(x => x.id === id);
+            if (!g || g.stock <= 0 || currentStudent.points < g.points) return;
+            currentStudent.points -= g.points; g.stock -= 1;
+            db.orders.unshift({ id: 'O' + Date.now(), time: new Date().toLocaleString('zh-TW'), studentId: currentStudent.id, studentName: currentStudent.name, giftName: g.name, points: g.points, delivered: false });
+            saveDB();
+            document.getElementById('success-message').textContent = `${currentStudent.name} 成功兌換「${g.name}」（扣除 ${g.points} 仙草幣）`;
+            document.getElementById('success-balance').textContent = `${currentStudent.points} 幣`;
+            showView('view-success');
+            let sec = 4; document.getElementById('logout-countdown').textContent = sec;
+            logoutTimer = setInterval(() => { sec -= 1; document.getElementById('logout-countdown').textContent = sec; if (sec <= 0) goHome(); }, 1000);
+        }
+        function handleWishSubmit(e) { e.preventDefault(); const inp = document.getElementById('wish-input'); const item = inp.value.trim(); if (!item) return; db.wishes.unshift({ id: 'W' + Date.now(), studentName: currentStudent.name, item, status: '審核中', targetPoints: null }); saveDB(); inp.value = ''; renderStore(); }
+        function renderAdminAll() {
+            document.getElementById('t-student-select').innerHTML = db.students.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.points} 幣)</option>`).join('');
+            document.getElementById('t-point-logs').innerHTML = db.pointLogs.map(l => `<div class="flex justify-between py-1.5 border-b border-stone-100"><span><b>${l.studentName}</b> ${l.reason} (${l.rawPoints}點→${l.delta}幣)</span><span class="font-black ${l.delta >= 0 ? 'text-sage-dark' : 'text-coral'}">${l.delta >= 0 ? '+' : ''}${l.delta}幣</span></div>`).join('') || '<p class="text-muted">尚無紀錄</p>';
+            if (currentRole !== 'admin') return;
+            document.getElementById('admin-gifts-list').innerHTML = db.gifts.map(g => `<div class="bg-paper rounded-2xl border border-stone-200 p-3 flex flex-col gap-2"><img src="${g.image}" class="w-full h-28 object-cover rounded-xl bg-white"><div class="flex justify-between"><div><p class="font-bold text-sm">${g.name}</p><p class="text-xs text-muted">${g.points} 幣｜庫存 ${g.stock}</p></div><div class="flex gap-2 text-xs font-bold"><button type="button" onclick="editGift('${g.id}')" class="text-sage-dark">編輯</button><button type="button" onclick="deleteGift('${g.id}')" class="text-coral">刪除</button></div></div></div>`).join('');
+            document.getElementById('l-cost-input').value = db.lottery.cost;
+            document.getElementById('admin-lottery-list').innerHTML = db.lottery.tiers.map(t => `<div class="grid grid-cols-12 gap-2 items-center bg-paper p-3 rounded-xl border border-stone-200"><input id="lt-name-${t.id}" value="${t.name}" class="col-span-3 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white"><input id="lt-prize-${t.id}" value="${t.prize}" class="col-span-6 px-2.5 py-1.5 rounded-lg border text-xs bg-white"><input id="lt-count-${t.id}" type="number" min="0" value="${t.count}" class="col-span-3 px-2.5 py-1.5 rounded-lg border text-xs font-black text-center bg-white"></div>`).join('');
+            document.getElementById('t-students-tbody').innerHTML = db.students.map(s => `<tr><td class="px-4 py-2.5 font-bold">${s.id}</td><td class="px-4 py-2.5">${s.name}</td><td class="px-4 py-2.5 font-mono">${s.pin}</td><td class="px-4 py-2.5 font-black text-sage-dark">${s.points} 幣</td><td class="px-4 py-2.5 text-right"><button type="button" onclick="deleteStudent('${s.id}')" class="text-coral font-bold">刪除</button></td></tr>`).join('');
+            document.getElementById('t-wishes-list').innerHTML = db.wishes.map(w => `<div class="p-4 rounded-2xl bg-paper border flex flex-wrap items-center justify-between gap-2"><p class="font-bold text-sm">${w.item} <span class="text-xs text-muted">(${w.studentName})</span></p><div class="flex gap-2"><select id="w-status-${w.id}" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white"><option ${w.status==='審核中'?'selected':''}>審核中</option><option ${w.status==='準備上架'?'selected':''}>準備上架</option><option ${w.status==='已上架'?'selected':''}>已上架</option></select><input id="w-pts-${w.id}" type="number" value="${w.targetPoints||''}" placeholder="幣" class="w-20 px-2 py-1.5 rounded-lg border text-xs"><button type="button" onclick="updateWish('${w.id}')" class="px-3 py-1.5 rounded-lg bg-sage text-white text-xs font-bold">儲存</button></div></div>`).join('');
+            document.getElementById('t-orders-list').innerHTML = db.orders.map(o => `<div class="p-3.5 rounded-2xl bg-paper border flex items-center justify-between gap-3 text-xs"><div><p class="font-bold">${o.studentName} ${o.giftName} (-${o.points} 幣)</p><p class="text-muted">${o.time}</p></div><button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領取':'標記已領取'}</button></div>`).join('');
+        }
+        function syncTeacherSelectByBarcode(v) { const f = db.students.find(s => s.id.toUpperCase() === v.trim().toUpperCase()); if (f) document.getElementById('t-student-select').value = f.id; }
+        function setPointDelta(n) { document.getElementById('t-points-input').value = n; updateCoinPreview(); }
+        function updateCoinPreview() { const r = parseInt(document.getElementById('t-points-input').value, 10) || 0; const c = r * POINT_TO_COIN; const el = document.getElementById('t-coin-preview'); el.textContent = `${c>=0?'+':''}${c} 仙草幣`; }
+        function handleTeacherAddPoints() {
+            const id = document.getElementById('t-student-select').value, raw = parseInt(document.getElementById('t-points-input').value, 10), reason = document.getElementById('t-reason-input').value.trim() || '導師登錄';
+            const s = db.students.find(x => x.id === id); if (!s || isNaN(raw)) return;
+            const delta = raw * POINT_TO_COIN; s.points = Math.max(0, s.points + delta);
+            db.pointLogs.unshift({ studentId: s.id, studentName: s.name, rawPoints: raw, delta, reason, time: new Date().toLocaleTimeString('zh-TW') });
+            saveDB(); const msg = document.getElementById('t-points-msg'); msg.textContent = `已為 ${s.name} 登錄 ${raw} 點（${delta>=0?'+':''}${delta} 幣），餘額 ${s.points} 幣`; msg.classList.remove('hidden'); renderAdminAll();
+        }
+        function handleGiftImageUpload(e) {
+            const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+            r.onload = evt => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); const s = Math.min(1, 480 / img.width); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); tempGiftImageData = c.toDataURL('image/jpeg', 0.72); const p = document.getElementById('g-image-preview'); p.src = tempGiftImageData; p.classList.remove('hidden'); }; img.src = evt.target.result; };
+            r.readAsDataURL(f);
+        }
+        function handleSaveGift(e) {
+            e.preventDefault(); const editId = document.getElementById('g-edit-id').value, name = document.getElementById('g-name').value.trim(), points = parseInt(document.getElementById('g-price').value, 10) || 1, stock = parseInt(document.getElementById('g-stock').value, 10) || 0;
+            if (editId) { const g = db.gifts.find(x => x.id === editId); if (g) { g.name = name; g.points = points; g.stock = stock; if (tempGiftImageData) g.image = tempGiftImageData; } }
+            else db.gifts.push({ id: 'G' + Date.now(), name, points, stock, image: tempGiftImageData || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift' });
+            saveDB(); resetGiftForm(); renderAdminAll();
+        }
+        function editGift(id) { const g = db.gifts.find(x => x.id === id); if (!g) return; document.getElementById('g-edit-id').value = g.id; document.getElementById('g-name').value = g.name; document.getElementById('g-price').value = g.points; document.getElementById('g-stock').value = g.stock; tempGiftImageData = ''; document.getElementById('g-submit-btn').textContent = '儲存修改'; document.getElementById('g-cancel-btn').classList.remove('hidden'); }
+        function resetGiftForm() { document.getElementById('g-edit-id').value = ''; document.getElementById('g-name').value = ''; document.getElementById('g-price').value = 50; document.getElementById('g-stock').value = 10; document.getElementById('g-image-file').value = ''; document.getElementById('g-image-preview').classList.add('hidden'); tempGiftImageData = ''; document.getElementById('g-submit-btn').textContent = '＋ 新增獎品'; document.getElementById('g-cancel-btn').classList.add('hidden'); }
+        function deleteGift(id) { if (!confirm('確定刪除？')) return; db.gifts = db.gifts.filter(x => x.id !== id); saveDB(); renderAdminAll(); }
+        function saveLotteryCost() { const v = parseInt(document.getElementById('l-cost-input').value, 10); if (!isNaN(v) && v >= 1) { db.lottery.cost = v; saveDB(); alert('已更新抽獎金額'); } }
+        function autoAllocateLottery() {
+            const tot = parseInt(document.getElementById('l-participants-input').value, 10); if (isNaN(tot) || tot < 5) return alert('請輸入至少 5 人');
+            const c = [Math.max(1, Math.round(tot*0.03)), Math.max(1, Math.round(tot*0.07)), Math.max(1, Math.round(tot*0.15)), Math.max(1, Math.round(tot*0.25))];
+            c.push(Math.max(0, tot - c.reduce((a,b)=>a+b,0)));
+            db.lottery.tiers.forEach((t, i) => t.count = c[i] ?? 0); saveDB(); renderAdminAll(); alert(`已依 ${tot} 人自動配定名額`);
+        }
+        function saveLotteryTiers() { db.lottery.tiers.forEach(t => { t.name = document.getElementById(`lt-name-${t.id}`).value.trim() || t.name; t.prize = document.getElementById(`lt-prize-${t.id}`).value.trim() || t.prize; t.count = Math.max(0, parseInt(document.getElementById(`lt-count-${t.id}`).value, 10) || 0); }); saveDB(); alert('已儲存抽獎設定'); }
+        function updateWish(id) { const w = db.wishes.find(x => x.id === id); if (!w) return; w.status = document.getElementById(`w-status-${id}`).value; const p = parseInt(document.getElementById(`w-pts-${id}`).value, 10); w.targetPoints = isNaN(p) ? null : p; saveDB(); renderAdminAll(); }
+        function toggleOrderDelivered(id) { const o = db.orders.find(x => x.id === id); if (!o) return; o.delivered = !o.delivered; saveDB(); renderAdminAll(); }
+        function handleManualAddStudent(e) { e.preventDefault(); const id = document.getElementById('m-id').value.trim().toUpperCase(), name = document.getElementById('m-name').value.trim(), pin = document.getElementById('m-pin').value.trim() || '1234', points = parseInt(document.getElementById('m-points').value, 10) || 0; const ex = db.students.find(s => s.id.toUpperCase() === id); if (ex) { ex.name = name; ex.pin = pin; } else db.students.push({ id, name, pin, points }); saveDB(); e.target.reset(); renderAdminAll(); }
+        function deleteStudent(id) { if (!confirm(`刪除 ${id}？`)) return; db.students = db.students.filter(s => s.id !== id); saveDB(); renderAdminAll(); }
+        function downloadSampleCSV() { const csv = '\uFEFF條碼編號,姓名,存摺密碼,初始仙草幣\nS01,王小明,1234,100\nS02,陳小花,5678,200'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = '學生名單範例.csv'; a.click(); }
+        function handleStudentFileUpload(e) {
+            const f = e.target.files[0]; if (!f) return; const status = document.getElementById('import-status'); const mode = document.querySelector('input[name="importMode"]:checked').value; const r = new FileReader();
+            r.onload = evt => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+                    const parsed = [];
+                    rows.forEach((row, idx) => {
+                        if (!row || row.length < 2) return;
+                        const c0 = String(row[0] || '').trim(), c1 = String(row[1] || '').trim();
+                        if (!c0 || !c1 || (idx === 0 && (c0.includes('條碼') || c1.includes('姓名')))) return;
+                        parsed.push({ id: c0.toUpperCase(), name: c1, pin: String(row[2] || '1234').trim(), points: parseInt(row[3], 10) || 0 });
+                    });
+                    if (!parsed.length) { status.textContent = '找不到有效資料'; status.className = 'text-xs font-bold text-coral'; status.classList.remove('hidden'); return; }
+                    if (mode === 'replace') db.students = parsed;
+                    else parsed.forEach(p => { const ex = db.students.find(s => s.id.toUpperCase() === p.id); if (ex) { ex.name = p.name; ex.pin = p.pin; } else db.students.push(p); });
+                    saveDB(); renderAdminAll(); status.textContent = `匯入成功（共 ${db.students.length} 人）`; status.className = 'text-xs font-bold text-sage-dark'; status.classList.remove('hidden');
+                } catch { status.textContent = '解析失敗'; status.className = 'text-xs font-bold text-coral'; status.classList.remove('hidden'); }
+                e.target.value = '';
+            };
+            r.readAsArrayBuffer(f);
+        }
+        goHome();
+    </script>
+</body>
+</html>
