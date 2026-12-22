@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班級榮譽存摺｜點數兌換模擬器</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: '#FDFBF7',
+                        cream: '#F4F1DE',
+                        sage: {
+                            light: '#E9EFE6',
+                            DEFAULT: '#81B29A',
+                            dark: '#588157',
+                        },
+                        coral: {
+                            light: '#FDE8E1',
+                            DEFAULT: '#E07A5F',
+                            dark: '#C85A3D',
+                        },
+                        mustard: {
+                            light: '#FDF6E3',
+                            DEFAULT: '#F2CC8F',
+                            dark: '#D4A359',
+                        },
+                        ink: '#3D405B',
+                        muted: '#7A7D96'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#E5E0D5 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #3D405B;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-mustard/40">
+
+    <!-- Top Brand Bar -->
+    <header class="w-full bg-white/85 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-sage-light flex items-center justify-center text-sage-dark shadow-sm border border-sage/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-ink leading-none">班級榮譽存摺</h1>
+                    <p class="text-xs text-muted mt-0.5">自助點數兌換與許願小舖</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-cream text-ink border border-stone-200">
+                    <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+                    互動模擬器模式
+                </span>
+                <button
+                    id="btn-teacher-login"
+                    type="button"
+                    onclick="openTeacherLogin()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-coral hover:bg-coral-dark text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95 cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    老師後台／新增點數
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
+
+        <!-- VIEW 1: Barcode Scan Standby Screen -->
+        <section id="view-standby" class="flex-1 flex flex-col items-center justify-center py-4 sm:py-8 animate-pop">
+            <div class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-stone-200/80 text-center relative overflow-hidden">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-mustard-light border border-mustard/40 flex items-center justify-center text-3xl shadow-inner">
+                    🎫
+                </div>
+                <h2 class="text-2xl font-extrabold text-ink tracking-tight">請掃描您的榮譽條碼</h2>
+                <p class="text-sm text-muted mt-1.5">將學生專屬卡片對準條碼機，或直接輸入學號</p>
+
+                <form id="barcode-form" onsubmit="handleBarcodeSubmit(event)" class="mt-6">
+                    <div class="relative">
+                        <input
+                            id="barcode-input"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="例如：S01"
+                            class="w-full text-center text-xl font-bold tracking-widest uppercase py-3.5 px-4 rounded-2xl bg-paper border-2 border-sage/50 focus:border-sage-dark focus:ring-4 focus:ring-sage/15 outline-none transition-all text-ink placeholder:text-stone-300"
+                        />
+                    </div>
+                    <p id="barcode-error" class="text-xs font-bold text-coral mt-2 hidden"></p>
+                    <button
+                        type="submit"
+                        class="w-full mt-4 py-3.5 rounded-2xl bg-sage hover:bg-sage-dark text-white font-extrabold text-base shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                    >
+                        確認條碼並進入 →
+                    </button>
+                </form>
+
+                <!-- Quick Test Cheat Sheet -->
+                <div class="mt-7 pt-5 border-t border-dashed border-stone-200">
+                    <p class="text-xs font-bold text-muted mb-3">📋 測試用學生條碼小抄（點擊可直接帶入）</p>
+                    <div id="cheat-sheet-list" class="grid grid-cols-1 gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: PIN Verification Screen -->
+        <section id="view-pin" class="hidden flex-1 flex-col items-center justify-center py-4 sm:py-8 animate-pop">
+            <div id="pin-card" class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-stone-200/80 text-center">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-sage-light border border-sage/30 flex items-center justify-center text-2xl">
+                    🔐
+                </div>
+                <p class="text-xs font-bold text-sage-dark uppercase tracking-wider">身分驗證</p>
+                <h2 class="text-2xl font-extrabold text-ink mt-1">嗨，<span id="pin-student-name">同學</span>！</h2>
+                <p class="text-xs text-muted mt-1">請輸入您的 4 位數存摺密碼（測試預設：1234）</p>
+
+                <!-- Masked PIN Dots -->
+                <div id="pin-dots" class="flex items-center justify-center gap-4 my-6">
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 bg-transparent transition-all"></span>
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 bg-transparent transition-all"></span>
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 bg-transparent transition-all"></span>
+                    <span class="w-4 h-4 rounded-full border-2 border-stone-300 bg-transparent transition-all"></span>
+                </div>
+                <p id="pin-error" class="text-xs font-bold text-coral -mt-3 mb-3 hidden">密碼錯誤，請重新輸入</p>
+
+                <!-- On-screen Numeric Keypad -->
+                <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto">
+                    <button type="button" onclick="appendPin('1')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">1</button>
+                    <button type="button" onclick="appendPin('2')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">2</button>
+                    <button type="button" onclick="appendPin('3')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">3</button>
+                    <button type="button" onclick="appendPin('4')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">4</button>
+                    <button type="button" onclick="appendPin('5')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">5</button>
+                    <button type="button" onclick="appendPin('6')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">6</button>
+                    <button type="button" onclick="appendPin('7')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">7</button>
+                    <button type="button" onclick="appendPin('8')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">8</button>
+                    <button type="button" onclick="appendPin('9')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">9</button>
+                    <button type="button" onclick="clearPin()" class="h-13 py-3 rounded-2xl bg-coral-light hover:bg-coral/20 border border-coral/20 text-xs font-extrabold text-coral-dark active:scale-95 transition-all cursor-pointer">清除</button>
+                    <button type="button" onclick="appendPin('0')" class="h-13 py-3 rounded-2xl bg-paper hover:bg-cream border border-stone-200 text-xl font-extrabold text-ink active:scale-95 transition-all cursor-pointer">0</button>
+                    <button type="button" onclick="backspacePin()" class="h-13 py-3 rounded-2xl bg-cream hover:bg-stone-200 border border-stone-200 text-sm font-extrabold text-ink active:scale-95 transition-all cursor-pointer">⌫</button>
+                </div>
+
+                <button
+                    type="button"
+                    onclick="goToStandby()"
+                    class="mt-6 w-full py-2.5 rounded-xl text-sm font-bold text-muted hover:text-ink hover:bg-stone-100 transition-all cursor-pointer"
+                >
+                    ← 返回掃描條碼
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Student Store & Wish List Dashboard -->
+        <section id="view-dashboard" class="hidden flex-col gap-6 animate-pop">
+            <!-- Student Passbook Balance Card -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-stone-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-mustard-light border border-mustard/50 flex items-center justify-center text-3xl shrink-0">
+                        🎒
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="dash-student-id" class="px-2 py-0.5 rounded-md bg-sage-light text-sage-dark text-xs font-extrabold">S01</span>
+                            <h2 id="dash-student-name" class="text-xl sm:text-2xl font-extrabold text-ink">王小明</h2>
+                        </div>
+                        <p class="text-xs text-muted mt-1">榮譽存摺已登入・請選購想兌換的禮物</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 bg-paper sm:bg-transparent p-3.5 sm:p-0 rounded-2xl border sm:border-0 border-stone-200/80">
+                    <div>
+                        <p class="text-xs font-bold text-muted">目前可用點數（儲值金）</p>
+                        <p class="text-3xl font-black text-sage-dark leading-tight">
+                            <span id="dash-student-points">0</span>
+                            <span class="text-sm font-bold text-muted ml-1">點</span>
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="goToStandby()"
+                        class="px-4 py-2.5 rounded-xl bg-cream hover:bg-stone-200 text-ink text-xs sm:text-sm font-bold border border-stone-200 transition-all active:scale-95 cursor-pointer shrink-0"
+                    >
+                        登出
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Dashboard Sub-tabs -->
+            <div class="flex gap-2 border-b border-stone-200 pb-2 overflow-x-auto">
+                <button type="button" onclick="switchStudentTab('store')" id="stab-store" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-sage text-white shadow-xs transition-all cursor-pointer shrink-0">
+                    🎁 禮物兌換櫃
+                </button>
+                <button type="button" onclick="switchStudentTab('wish')" id="stab-wish" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-muted hover:text-ink border border-stone-200 transition-all cursor-pointer shrink-0">
+                    🌟 班級許願池
+                </button>
+                <button type="button" onclick="switchStudentTab('history')" id="stab-history" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-muted hover:text-ink border border-stone-200 transition-all cursor-pointer shrink-0">
+                    📒 我的存摺明細
+                </button>
+            </div>
+
+            <!-- Sub-tab: Gift Catalog Grid -->
+            <div id="spanel-store" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Sub-tab: Wish List Pool Board -->
+            <div id="spanel-wish" class="hidden flex-col gap-5">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+                    <h3 class="text-lg font-extrabold text-ink mb-1">✨ 寫下你的許願清單</h3>
+                    <p class="text-xs text-muted mb-4">老師審核並定價後，下次登入就能看到這個禮物需要存幾點囉！</p>
+                    <form onsubmit="submitWish(event)" class="flex flex-col sm:flex-row gap-3">
+                        <input
+                            id="wish-input"
+                            type="text"
+                            required
+                            placeholder="例如：寶可夢自動鉛筆、彩色螢光筆組..."
+                            class="flex-1 px-4 py-3 rounded-2xl bg-paper border border-stone-200 focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none text-sm font-medium text-ink"
+                        />
+                        <button
+                            type="submit"
+                            class="px-6 py-3 rounded-2xl bg-mustard hover:bg-mustard-dark text-ink font-extrabold text-sm shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+                        >
+                            送出許願
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+                    <h3 class="text-lg font-extrabold text-ink mb-4">📌 班級許願池看板</h3>
+                    <div id="student-wish-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-tab: Student Recent Point History -->
+            <div id="spanel-history" class="hidden bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+                <h3 class="text-lg font-extrabold text-ink mb-4">📒 最近點數進出明細</h3>
+                <div id="student-history-list" class="divide-y divide-stone-100">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: Teacher Management Mode -->
+        <section id="view-teacher" class="hidden flex-col gap-5 animate-pop">
+            <!-- Teacher Header -->
+            <div class="bg-ink text-white rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-mustard text-xs font-bold mb-1.5">
+                        👩‍🏫 老師管理後台
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">點數儲值・許願定價・兌換核銷</h2>
+                </div>
+                <button
+                    type="button"
+                    onclick="goToStandby()"
+                    class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold transition-all active:scale-95 cursor-pointer self-start sm:self-center"
+                >
+                    返回學生掃碼首頁
+                </button>
+            </div>
+
+            <!-- Teacher Tabs -->
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                <button type="button" onclick="switchTeacherTab('addpoints')" id="ttab-addpoints" class="px-4 py-2.5 rounded-xl text-sm font-extrabold bg-coral text-white shadow-xs transition-all cursor-pointer shrink-0">
+                    ➕ 新增點數（儲值／結算）
+                </button>
+                <button type="button" onclick="switchTeacherTab('wishes')" id="ttab-wishes" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-muted hover:text-ink border border-stone-200 transition-all cursor-pointer shrink-0">
+                    🌟 許願區審核與定價
+                </button>
+                <button type="button" onclick="switchTeacherTab('redemptions')" id="ttab-redemptions" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-muted hover:text-ink border border-stone-200 transition-all cursor-pointer shrink-0">
+                    ✅ 兌換紀錄與核銷
+                </button>
+            </div>
+
+            <!-- Teacher Tab 1: Add Points -->
+            <div id="tpanel-addpoints" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left: Add Points Form -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border-2 border-stone-200/80 shadow-xs">
+                    <h3 class="text-lg font-extrabold text-ink mb-1">輸入／新增學生點數</h3>
+                    <p class="text-xs text-muted mb-5">支援條碼機掃描選取學生，或手動下拉選擇後進行加扣點</p>
+
+                    <form onsubmit="submitAddPoints(event)" class="space-y-4">
+                        <!-- Barcode Quick Select -->
+                        <div>
+                            <label class="block text-xs font-bold text-ink mb-1.5">方式一：掃描學生條碼自動選取</label>
+                            <div class="flex gap-2">
+                                <input
+                                    id="t-barcode-input"
+                                    type="text"
+                                    placeholder="掃描條碼或輸入 S01 後按 Enter"
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault(); selectStudentByBarcode();}"
+                                    class="flex-1 px-4 py-2.5 rounded-xl bg-paper border border-stone-200 focus:border-coral focus:ring-2 focus:ring-coral/15 outline-none text-sm font-bold uppercase"
+                                />
+                                <button type="button" onclick="selectStudentByBarcode()" class="px-4 py-2.5 rounded-xl bg-cream hover:bg-stone-200 text-ink text-xs font-bold border border-stone-200 cursor-pointer">
+                                    帶入
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Student Dropdown -->
+                        <div>
+                            <label for="t-student-select" class="block text-xs font-bold text-ink mb-1.5">方式二：選擇學生</label>
+                            <select
+                                id="t-student-select"
+                                class="w-full px-4 py-3 rounded-xl bg-paper border border-stone-200 focus:border-coral focus:ring-2 focus:ring-coral/15 outline-none text-sm font-bold text-ink"
+                            >
+                                <!-- Rendered dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Points Input + Quick Buttons -->
+                        <div>
+                            <label for="t-points-input" class="block text-xs font-bold text-ink mb-1.5">新增點數（可輸入正數加點，或負數修正扣點）</label>
+                            <div class="flex flex-wrap gap-2 mb-2.5">
+                                <button type="button" onclick="setTeacherPoints(1)" class="px-3.5 py-1.5 rounded-xl bg-sage-light hover:bg-sage text-sage-dark hover:text-white text-xs font-extrabold transition-all cursor-pointer">+1</button>
+                                <button type="button" onclick="setTeacherPoints(5)" class="px-3.5 py-1.5 rounded-xl bg-sage-light hover:bg-sage text-sage-dark hover:text-white text-xs font-extrabold transition-all cursor-pointer">+5</button>
+                                <button type="button" onclick="setTeacherPoints(10)" class="px-3.5 py-1.5 rounded-xl bg-sage-light hover:bg-sage text-sage-dark hover:text-white text-xs font-extrabold transition-all cursor-pointer">+10</button>
+                                <button type="button" onclick="setTeacherPoints(20)" class="px-3.5 py-1.5 rounded-xl bg-sage-light hover:bg-sage text-sage-dark hover:text-white text-xs font-extrabold transition-all cursor-pointer">+20</button>
+                                <button type="button" onclick="addTeacherPointsDelta(5)" class="px-3.5 py-1.5 rounded-xl bg-mustard-light hover:bg-mustard text-ink text-xs font-extrabold transition-all cursor-pointer">再 +5</button>
+                            </div>
+                            <input
+                                id="t-points-input"
+                                type="number"
+                                required
+                                value="10"
+                                class="w-full px-4 py-3 rounded-xl bg-paper border-2 border-sage/50 focus:border-sage-dark focus:ring-2 focus:ring-sage/20 outline-none text-2xl font-black text-sage-dark"
+                            />
+                        </div>
+
+                        <!-- Reason Input + Quick Tags -->
+                        <div>
+                            <label for="t-reason-input" class="block text-xs font-bold text-ink mb-1.5">加點原因／備註</label>
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                <button type="button" onclick="setTeacherReason('貼紙定期結算')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-stone-200 text-ink text-xs font-medium cursor-pointer">貼紙定期結算</button>
+                                <button type="button" onclick="setTeacherReason('小考滿分')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-stone-200 text-ink text-xs font-medium cursor-pointer">小考滿分</button>
+                                <button type="button" onclick="setTeacherReason('熱心助人')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-stone-200 text-ink text-xs font-medium cursor-pointer">熱心助人</button>
+                                <button type="button" onclick="setTeacherReason('作業優良')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-stone-200 text-ink text-xs font-medium cursor-pointer">作業優良</button>
+                            </div>
+                            <input
+                                id="t-reason-input"
+                                type="text"
+                                required
+                                value="貼紙定期結算"
+                                placeholder="例如：本週榮譽貼紙結算"
+                                class="w-full px-4 py-2.5 rounded-xl bg-paper border border-stone-200 focus:border-coral focus:ring-2 focus:ring-coral/15 outline-none text-sm text-ink"
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 rounded-2xl bg-sage hover:bg-sage-dark text-white font-extrabold text-base shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                        >
+                            確認加點／儲值
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Class Overview & Deposit Log -->
+                <div class="lg:col-span-5 flex flex-col gap-5">
+                    <!-- Class Overview Table -->
+                    <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-xs">
+                        <h3 class="text-base font-extrabold text-ink mb-3">📊 全班點數總覽</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead>
+                                    <tr class="border-b border-stone-200 text-xs text-muted">
+                                        <th class="py-2 font-bold">條碼</th>
+                                        <th class="py-2 font-bold">姓名</th>
+                                        <th class="py-2 font-bold text-right">餘額</th>
+                                        <th class="py-2 font-bold text-right">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="t-student-overview" class="divide-y divide-stone-100">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recent Point Addition Log -->
+                    <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-xs flex-1">
+                        <h3 class="text-base font-extrabold text-ink mb-3">🕒 最近入帳紀錄</h3>
+                        <div id="t-deposit-log" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher Tab 2: Wishes Review & Pricing -->
+            <div id="tpanel-wishes" class="hidden bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+                <h3 class="text-lg font-extrabold text-ink mb-1">🌟 許願區審核與定價</h3>
+                <p class="text-xs text-muted mb-4">填寫「預計所需點數」並點擊儲存／審核通過，學生下次登入許願池即可看到目標點數。</p>
+                <div id="t-wish-list" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Teacher Tab 3: Redemption Records -->
+            <div id="tpanel-redemptions" class="hidden bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+                <h3 class="text-lg font-extrabold text-ink mb-1">✅ 學生兌換紀錄與核銷</h3>
+                <p class="text-xs text-muted mb-4">學生兌換後會即時出現在此，發放獎品後可點擊標記「已領取」。</p>
+                <div id="t-redemption-list" class="divide-y divide-stone-100">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Teacher Login -->
+    <div id="modal-teacher-login" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-stone-200 animate-pop">
+            <h3 class="text-xl font-extrabold text-ink text-center">進入老師管理後台</h3>
+            <p class="text-xs text-muted text-center mt-1">請輸入管理密碼（模擬器預設密碼：<span class="font-bold text-coral">9999</span>）</p>
+            <form onsubmit="submitTeacherLogin(event)" class="mt-5 space-y-3">
+                <input
+                    id="teacher-pin-input"
+                    type="password"
+                    inputmode="numeric"
+                    placeholder="輸入 4 位數管理密碼"
+                    class="w-full text-center text-xl font-bold tracking-widest py-3 px-4 rounded-2xl bg-paper border-2 border-stone-200 focus:border-coral outline-none"
+                />
+                <p id="teacher-pin-error" class="text-xs font-bold text-coral text-center hidden">密碼錯誤，請輸入 9999</p>
+                <div class="flex gap-2">
+                    <button
+                        type="button"
+                        onclick="fillTeacherPinDemo()"
+                        class="flex-1 py-2.5 rounded-xl bg-mustard-light hover:bg-mustard text-ink text-xs font-extrabold cursor-pointer"
+                    >
+                        一鍵填入 9999
+                    </button>
+                    <button
+                        type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-coral hover:bg-coral-dark text-white text-sm font-extrabold cursor-pointer"
+                    >
+                        登入後台
+                    </button>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeTeacherLogin()"
+                    class="w-full py-2 text-xs font-bold text-muted hover:text-ink cursor-pointer"
+                >
+                    取消
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Confirm Redemption -->
+    <div id="modal-redeem-confirm" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-stone-200 text-center animate-pop">
+            <div id="confirm-item-emoji" class="text-5xl mb-3">🎁</div>
+            <h3 class="text-xl font-extrabold text-ink">確定要兌換嗎？</h3>
+            <p id="confirm-item-name" class="text-base font-bold text-coral mt-1"></p>
+            <div class="mt-4 bg-paper rounded-2xl p-3.5 border border-stone-200 text-sm flex justify-between">
+                <span class="text-muted font-medium">扣除點數</span>
+                <span class="font-extrabold text-ink">-<span id="confirm-item-cost">0</span> 點</span>
+            </div>
+            <div class="mt-2 bg-sage-light/60 rounded-2xl p-3.5 border border-sage/20 text-sm flex justify-between">
+                <span class="text-sage-dark font-medium">兌換後剩餘</span>
+                <span class="font-extrabold text-sage-dark"><span id="confirm-remaining">0</span> 點</span>
+            </div>
+            <div class="flex gap-2.5 mt-6">
+                <button type="button" onclick="closeRedeemModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-ink font-bold text-sm cursor-pointer">再想想</button>
+                <button type="button" onclick="confirmRedemption()" class="flex-1 py-3 rounded-2xl bg-sage hover:bg-sage-dark text-white font-extrabold text-sm shadow-sm cursor-pointer">確認兌換</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Redemption Success (4s auto-logout) -->
+    <div id="modal-redeem-success" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-7 shadow-xl border-2 border-sage text-center animate-pop">
+            <div class="w-16 h-16 mx-auto rounded-full bg-sage-light flex items-center justify-center text-4xl mb-3">
+                🎉
+            </div>
+            <h3 class="text-2xl font-extrabold text-sage-dark">兌換成功！</h3>
+            <p class="text-sm text-muted mt-1.5">已通知老師準備禮物：<span id="success-item-name" class="font-bold text-ink"></span></p>
+            <div class="mt-4 py-3 px-4 rounded-2xl bg-paper border border-stone-200">
+                <span class="text-xs text-muted">剩餘存摺點數：</span>
+                <span id="success-remaining" class="text-xl font-black text-ink">0</span>
+                <span class="text-xs font-bold text-muted">點</span>
+            </div>
+            <p class="text-xs font-bold text-coral mt-4">將於 <span id="success-countdown">4</span> 秒後自動登出回到首頁</p>
+            <button type="button" onclick="finishSuccessAndLogout()" class="mt-3 w-full py-2.5 rounded-xl bg-cream hover:bg-stone-200 text-ink text-xs font-extrabold cursor-pointer">立即登出換下一位</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-ink text-white text-sm font-bold shadow-lg flex items-center gap-2 animate-pop">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        // --- Initial In-Memory State ---
+        const state = {
+            students: [
+                { id: 'S01', name: '王小明', points: 35, pin: '1234' },
+                { id: 'S02', name: '陳小華', points: 18, pin: '1234' },
+                { id: 'S03', name: '林小美', points: 52, pin: '1234' },
+            ],
+            gifts: [
+                { id: 'G01', name: '鬼滅之刃橡皮擦', cost: 20, stock: 5, emoji: '🧼', bg: 'bg-sage-light' },
+                { id: 'G02', name: '文青貼紙包', cost: 10, stock: 8, emoji: '🏷️', bg: 'bg-mustard-light' },
+                { id: 'G03', name: '免寫作業券', cost: 30, stock: 2, emoji: '🎟️', bg: 'bg-coral-light' },
+                { id: 'G04', name: '角落生物自動鉛筆', cost: 25, stock: 0, emoji: '✏️', bg: 'bg-stone-100' },
+                { id: 'G05', name: '挑選座位一天券', cost: 15, stock: 4, emoji: '🪑', bg: 'bg-cream' },
+                { id: 'G06', name: '神秘小驚喜袋', cost: 40, stock: 3, emoji: '🎁', bg: 'bg-mustard-light' },
+            ],
+            wishes: [
+                { id: 'W01', studentName: '王小明', item: '透明直尺組', targetPoints: 15, status: 'approved' },
+                { id: 'W02', studentName: '林小美', item: '貓咪造型便條紙', targetPoints: 25, status: 'approved' },
+                { id: 'W03', studentName: '陳小華', item: '卡通鑰匙圈', targetPoints: null, status: 'pending' },
+            ],
+            history: [
+                { id: 'H01', studentId: 'S01', studentName: '王小明', type: 'add', amount: 15, note: '貼紙定期結算', time: '12/18 15:40' },
+                { id: 'H02', studentId: 'S02', studentName: '陳小華', type: 'add', amount: 10, note: '小考滿分', time: '12/19 10:20' },
+                { id: 'H03', studentId: 'S03', studentName: '林小美', type: 'redeem', amount: -10, note: '兌換：文青貼紙包', time: '12/20 12:30', claimed: false },
+            ],
+            currentStudentId: null,
+            pinBuffer: '',
+            pendingRedeemGiftId: null,
+            successTimer: null,
+        };
+
+        const TEACHER_PIN = '9999';
+
+        // --- Helpers ---
+        function nowTimeStr() {
+            const d = new Date();
+            const m = d.getMonth() + 1;
+            const day = d.getDate();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `${m}/${day} ${hh}:${mm}`;
+        }
+
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function getCurrentStudent() {
+            return state.students.find(s => s.id === state.currentStudentId);
+        }
+
+        function showView(viewId) {
+            ['view-standby', 'view-pin', 'view-dashboard', 'view-teacher'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        // --- View 1: Standby & Barcode ---
+        function renderCheatSheet() {
+            const container = document.getElementById('cheat-sheet-list');
+            container.innerHTML = state.students.map(s => `
+                <button
+                    type="button"
+                    onclick="quickScanStudent('${s.id}')"
+                    class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-paper hover:bg-sage-light/70 border border-stone-200 text-xs transition-all cursor-pointer active:scale-[0.98]"
+                >
+                    <span class="font-extrabold text-ink">${s.id} ${s.name}</span>
+                    <span class="text-muted font-bold">${s.points} 點・密碼 ${s.pin}</span>
+                </button>
+            `).join('');
+        }
+
+        function goToStandby() {
+            state.currentStudentId = null;
+            state.pinBuffer = '';
+            clearInterval(state.successTimer);
+            document.getElementById('barcode-input').value = '';
+            document.getElementById('barcode-error').classList.add('hidden');
+            renderCheatSheet();
+            showView('view-standby');
+            setTimeout(() => document.getElementById('barcode-input').focus(), 100);
+        }
+
+        function quickScanStudent(id) {
+            document.getElementById('barcode-input').value = id;
+            verifyBarcode(id);
+        }
+
+        function handleBarcodeSubmit(e) {
+            e.preventDefault();
+            const val = document.getElementById('barcode-input').value.trim().toUpperCase();
+            verifyBarcode(val);
+        }
+
+        function verifyBarcode(code) {
+            const student = state.students.find(s => s.id.toUpperCase() === code);
+            const errEl = document.getElementById('barcode-error');
+            if (!student) {
+                errEl.textContent = `找不到條碼「${code}」，請確認後再試`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+            state.currentStudentId = student.id;
+            state.pinBuffer = '';
+            document.getElementById('pin-student-name').textContent = student.name;
+            document.getElementById('pin-error').classList.add('hidden');
+            updatePinDots();
+            showView('view-pin');
+        }
+
+        // --- View 2: PIN Verification ---
+        function updatePinDots() {
+            const dots = document.querySelectorAll('#pin-dots span');
+            dots.forEach((dot, i) => {
+                if (i < state.pinBuffer.length) {
+                    dot.classList.remove('border-stone-300', 'bg-transparent');
+                    dot.classList.add('border-sage-dark', 'bg-sage-dark', 'scale-110');
+                } else {
+                    dot.classList.add('border-stone-300', 'bg-transparent');
+                    dot.classList.remove('border-sage-dark', 'bg-sage-dark', 'scale-110');
+                }
+            });
+        }
+
+        function appendPin(num) {
+            if (state.pinBuffer.length >= 4) return;
+            state.pinBuffer += num;
+            document.getElementById('pin-error').classList.add('hidden');
+            updatePinDots();
+            if (state.pinBuffer.length === 4) {
+                setTimeout(checkStudentPin, 120);
+            }
+        }
+
+        function backspacePin() {
+            state.pinBuffer = state.pinBuffer.slice(0, -1);
+            updatePinDots();
+        }
+
+        function clearPin() {
+            state.pinBuffer = '';
+            updatePinDots();
+        }
+
+        function checkStudentPin() {
+            const student = getCurrentStudent();
+            if (!student) return goToStandby();
+            if (state.pinBuffer === student.pin) {
+                openStudentDashboard();
+            } else {
+                const card = document.getElementById('pin-card');
+                document.getElementById('pin-error').classList.remove('hidden');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+                state.pinBuffer = '';
+                updatePinDots();
+            }
+        }
+
+        // Physical keyboard support for PIN screen
+        document.addEventListener('keydown', (e) => {
+            const pinView = document.getElementById('view-pin');
+            if (pinView.classList.contains('hidden')) return;
+            if (/^[0-9]$/.test(e.key)) {
+                appendPin(e.key);
+            } else if (e.key === 'Backspace') {
+                backspacePin();
+            } else if (e.key === 'Escape') {
+                goToStandby();
+            }
+        });
+
+        // --- View 3: Student Dashboard ---
+        function openStudentDashboard() {
+            const s = getCurrentStudent();
+            document.getElementById('dash-student-id').textContent = s.id;
+            document.getElementById('dash-student-name').textContent = s.name;
+            document.getElementById('dash-student-points').textContent = s.points;
+            switchStudentTab('store');
+            renderGiftCatalog();
+            renderStudentWishes();
+            renderStudentHistory();
+            showView('view-dashboard');
+        }
+
+        function switchStudentTab(tab) {
+            ['store', 'wish', 'history'].forEach(t => {
+                const btn = document.getElementById(`stab-${t}`);
+                const panel = document.getElementById(`spanel-${t}`);
+                if (t === tab) {
+                    btn.className = 'px-4 py-2 rounded-xl text-sm font-extrabold bg-sage text-white shadow-xs transition-all cursor-pointer shrink-0';
+                    panel.classList.remove('hidden');
+                    if (t === 'wish') panel.classList.add('flex');
+                } else {
+                    btn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-muted hover:text-ink border border-stone-200 transition-all cursor-pointer shrink-0';
+                    panel.classList.add('hidden');
+                    if (t === 'wish') panel.classList.remove('flex');
+                }
+            });
+        }
+
+        function renderGiftCatalog() {
+            const s = getCurrentStudent();
+            const container = document.getElementById('spanel-store');
+            container.innerHTML = state.gifts.map(g => {
+                const outOfStock = g.stock <= 0;
+                const notEnough = s.points < g.cost;
+                const disabled = outOfStock || notEnough;
+                let btnLabel = '確認兌換';
+                if (outOfStock) btnLabel = '已兌換完畢';
+                else if (notEnough) btnLabel = `還差 ${g.cost - s.points} 點`;
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 border-2 ${disabled ? 'border-stone-200/70 opacity-85' : 'border-stone-200/80 hover:border-sage'} shadow-xs flex flex-col justify-between transition-all">
+                        <div>
+                            <div class="w-full h-32 rounded-2xl ${g.bg} flex items-center justify-center text-6xl mb-3.5 border border-stone-200/50">
+                                ${g.emoji}
+                            </div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-extrabold text-ink text-base leading-snug">${g.name}</h4>
+                                <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${outOfStock ? 'bg-stone-200 text-muted' : 'bg-cream text-ink'}">
+                                    庫存 ${g.stock}
+                                </span>
+                            </div>
+                            <p class="mt-2 text-lg font-black text-coral-dark">${g.cost} <span class="text-xs font-bold text-muted">點</span></p>
+                        </div>
+                        <button
+                            type="button"
+                            ${disabled ? 'disabled' : `onclick="openRedeemModal('${g.id}')"`}
+                            class="w-full mt-4 py-2.5 rounded-2xl text-sm font-extrabold transition-all ${disabled ? 'bg-stone-200 text-stone-400 cursor-not-allowed' : 'bg-sage hover:bg-sage-dark text-white shadow-xs active:scale-95 cursor-pointer'}"
+                        >
+                            ${btnLabel}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openRedeemModal(giftId) {
+            const s = getCurrentStudent();
+            const g = state.gifts.find(item => item.id === giftId);
+            if (!s || !g) return;
+            state.pendingRedeemGiftId = giftId;
+            document.getElementById('confirm-item-emoji').textContent = g.emoji;
+            document.getElementById('confirm-item-name').textContent = g.name;
+            document.getElementById('confirm-item-cost').textContent = g.cost;
+            document.getElementById('confirm-remaining').textContent = s.points - g.cost;
+            document.getElementById('modal-redeem-confirm').classList.remove('hidden');
+        }
+
+        function closeRedeemModal() {
+            state.pendingRedeemGiftId = null;
+            document.getElementById('modal-redeem-confirm').classList.add('hidden');
+        }
+
+        function confirmRedemption() {
+            const s = getCurrentStudent();
+            const g = state.gifts.find(item => item.id === state.pendingRedeemGiftId);
+            if (!s || !g || g.stock <= 0 || s.points < g.cost) {
+                closeRedeemModal();
+                return;
+            }
+            s.points -= g.cost;
+            g.stock -= 1;
+            state.history.unshift({
+                id: 'H' + Date.now(),
+                studentId: s.id,
+                studentName: s.name,
+                type: 'redeem',
+                amount: -g.cost,
+                note: `兌換：${g.name}`,
+                time: nowTimeStr(),
+                claimed: false
+            });
+            closeRedeemModal();
+
+            document.getElementById('success-item-name').textContent = g.name;
+            document.getElementById('success-remaining').textContent = s.points;
+            let count = 4;
+            document.getElementById('success-countdown').textContent = count;
+            document.getElementById('modal-redeem-success').classList.remove('hidden');
+
+            clearInterval(state.successTimer);
+            state.successTimer = setInterval(() => {
+                count--;
+                document.getElementById('success-countdown').textContent = count;
+                if (count <= 0) {
+                    finishSuccessAndLogout();
+                }
+            }, 1000);
+        }
+
+        function finishSuccessAndLogout() {
+            clearInterval(state.successTimer);
+            document.getElementById('modal-redeem-success').classList.add('hidden');
+            goToStandby();
+        }
+
+        function renderStudentWishes() {
+            const container = document.getElementById('student-wish-list');
+            container.innerHTML = state.wishes.map(w => {
+                const isApproved = w.status === 'approved' && w.targetPoints !== null;
+                return `
+                    <div class="p-4 rounded-2xl border ${isApproved ? 'bg-mustard-light/60 border-mustard/60' : 'bg-paper border-stone-200'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="font-extrabold text-ink text-sm">${w.item}</p>
+                                <p class="text-xs text-muted mt-0.5">許願同學：${w.studentName}</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isApproved ? 'bg-sage-light text-sage-dark' : 'bg-stone-200 text-muted'}">
+                                ${isApproved ? '準備上架中' : '等待老師定價'}
+                            </span>
+                        </div>
+                        ${isApproved ? `<p class="mt-2.5 text-sm font-black text-coral-dark">🌟 目標：${w.targetPoints} 點</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function submitWish(e) {
+            e.preventDefault();
+            const s = getCurrentStudent();
+            const input = document.getElementById('wish-input');
+            const item = input.value.trim();
+            if (!item || !s) return;
+            state.wishes.unshift({
+                id: 'W' + Date.now(),
+                studentName: s.name,
+                item,
+                targetPoints: null,
+                status: 'pending'
+            });
+            input.value = '';
+            renderStudentWishes();
+            showToast('許願成功！等待老師定價囉', '🌟');
+        }
+
+        function renderStudentHistory() {
+            const s = getCurrentStudent();
+            const list = state.history.filter(h => h.studentId === s.id);
+            const container = document.getElementById('student-history-list');
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-sm text-muted py-4 text-center">尚無點數紀錄</p>`;
+                return;
+            }
+            container.innerHTML = list.map(h => `
+                <div class="py-3 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-ink">${h.note}</p>
+                        <p class="text-xs text-muted">${h.time}</p>
+                    </div>
+                    <span class="text-base font-black ${h.amount >= 0 ? 'text-sage-dark' : 'text-coral-dark'}">
+                        ${h.amount >= 0 ? '+' : ''}${h.amount} 點
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // --- View 4: Teacher Management Mode ---
+        function openTeacherLogin() {
+            document.getElementById('teacher-pin-input').value = '';
+            document.getElementById('teacher-pin-error').classList.add('hidden');
+            document.getElementById('modal-teacher-login').classList.remove('hidden');
+            setTimeout(() => document.getElementById('teacher-pin-input').focus(), 100);
+        }
+
+        function closeTeacherLogin() {
+            document.getElementById('modal-teacher-login').classList.add('hidden');
+        }
+
+        function fillTeacherPinDemo() {
+            document.getElementById('teacher-pin-input').value = TEACHER_PIN;
+        }
+
+        function submitTeacherLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('teacher-pin-input').value.trim();
+            if (val === TEACHER_PIN) {
+                closeTeacherLogin();
+                openTeacherDashboard();
+            } else {
+                document.getElementById('teacher-pin-error').classList.remove('hidden');
+            }
+        }
+
+        function openTeacherDashboard() {
+            renderTeacherStudentSelect();
+            renderTeacherOverview();
+            renderTeacherDepositLog();
+            renderTeacherWishes();
+            renderTeacherRedemptions();
+            switchTeacherTab('addpoints');
+            showView('view-teacher');
+        }
+
+        function switchTeacherTab(tab) {
+            ['addpoints', 'wishes', 'redemptions'].forEach(t => {
+                const btn = document.getElementById(`ttab-${t}`);
+                const panel = document.getElementById(`tpanel-${t}`);
+                if (t === tab) {
+                    btn.className = 'px-4 py-2.5 rounded-xl text-sm font-extrabold bg-coral text-white shadow-xs transition-all cursor-pointer shrink-0';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-muted hover:text-ink border border-stone-200 transition-all cursor-pointer shrink-0';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderTeacherStudentSelect() {
+            const sel = document.getElementById('t-student-select');
+            const prev = sel.value;
+            sel.innerHTML = state.students.map(s => `
+                <option value="${s.id}">${s.id} - ${s.name}（目前 ${s.points} 點）</option>
+            `).join('');
+            if (prev && state.students.some(s => s.id === prev)) {
+                sel.value = prev;
+            }
+        }
+
+        function selectStudentByBarcode() {
+            const code = document.getElementById('t-barcode-input').value.trim().toUpperCase();
+            const found = state.students.find(s => s.id.toUpperCase() === code);
+            if (!found) {
+                showToast(`找不到條碼「${code}」`, '⚠️');
+                return;
+            }
+            document.getElementById('t-student-select').value = found.id;
+            document.getElementById('t-barcode-input').value = '';
+            showToast(`已選取學生：${found.name}`, '👤');
+        }
+
+        function setTeacherPoints(val) {
+            document.getElementById('t-points-input').value = val;
+        }
+
+        function addTeacherPointsDelta(delta) {
+            const el = document.getElementById('t-points-input');
+            const current = parseInt(el.value || '0', 10);
+            el.value = current + delta;
+        }
+
+        function setTeacherReason(text) {
+            document.getElementById('t-reason-input').value = text;
+        }
+
+        function quickPickStudentForPoints(id) {
+            document.getElementById('t-student-select').value = id;
+            document.getElementById('t-points-input').focus();
+            const s = state.students.find(item => item.id === id);
+            if (s) showToast(`已選取 ${s.name}，請輸入點數`, '✏️');
+        }
+
+        function submitAddPoints(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('t-student-select').value;
+            const amount = parseInt(document.getElementById('t-points-input').value, 10);
+            const reason = document.getElementById('t-reason-input').value.trim() || '點數調整';
+            const student = state.students.find(s => s.id === studentId);
+            if (!student || isNaN(amount) || amount === 0) {
+                showToast('請輸入有效的非零點數', '⚠️');
+                return;
+            }
+
+            student.points += amount;
+            state.history.unshift({
+                id: 'H' + Date.now(),
+                studentId: student.id,
+                studentName: student.name,
+                type: 'add',
+                amount,
+                note: reason,
+                time: nowTimeStr()
+            });
+
+            renderTeacherStudentSelect();
+            renderTeacherOverview();
+            renderTeacherDepositLog();
+            showToast(`已為 ${student.name} ${amount > 0 ? '新增' : '調整'} ${amount > 0 ? '+' : ''}${amount} 點（目前 ${student.points} 點）`);
+        }
+
+        function renderTeacherOverview() {
+            const tbody = document.getElementById('t-student-overview');
+            tbody.innerHTML = state.students.map(s => `
+                <tr>
+                    <td class="py-2.5 font-extrabold text-xs text-muted">${s.id}</td>
+                    <td class="py-2.5 font-bold text-ink">${s.name}</td>
+                    <td class="py-2.5 text-right font-black text-sage-dark">${s.points}</td>
+                    <td class="py-2.5 text-right">
+                        <button type="button" onclick="quickPickStudentForPoints('${s.id}')" class="px-2.5 py-1 rounded-lg bg-sage-light hover:bg-sage text-sage-dark hover:text-white text-xs font-bold transition-all cursor-pointer">
+                            +點數
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderTeacherDepositLog() {
+            const container = document.getElementById('t-deposit-log');
+            const logs = state.history.filter(h => h.type === 'add');
+            if (logs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-muted text-center py-4">尚無入帳紀錄</p>`;
+                return;
+            }
+            container.innerHTML = logs.map(h => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-paper border border-stone-200/70 text-xs">
+                    <div>
+                        <p class="font-bold text-ink">${h.studentName}・<span class="font-medium text-muted">${h.note}</span></p>
+                        <p class="text-[11px] text-muted mt-0.5">${h.time}</p>
+                    </div>
+                    <span class="font-black text-sm ${h.amount >= 0 ? 'text-sage-dark' : 'text-coral-dark'}">${h.amount >= 0 ? '+' : ''}${h.amount}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderTeacherWishes() {
+            const container = document.getElementById('t-wish-list');
+            container.innerHTML = state.wishes.map(w => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-paper border border-stone-200">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-ink text-sm">${w.item}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${w.status === 'approved' ? 'bg-sage-light text-sage-dark' : 'bg-stone-200 text-muted'}">
+                                ${w.status === 'approved' ? '審核通過／準備上架' : '待定價'}
+                            </span>
+                        </div>
+                        <p class="text-xs text-muted mt-0.5">許願學生：${w.studentName}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input
+                            id="w-pts-${w.id}"
+                            type="number"
+                            min="1"
+                            value="${w.targetPoints ?? ''}"
+                            placeholder="目標點數"
+                            class="w-24 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm font-bold text-ink outline-none focus:border-sage"
+                        />
+                        <button
+                            type="button"
+                            onclick="approveWish('${w.id}')"
+                            class="px-3.5 py-1.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-extrabold cursor-pointer shrink-0"
+                        >
+                            儲存並通過
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function approveWish(wishId) {
+            const w = state.wishes.find(item => item.id === wishId);
+            const pts = parseInt(document.getElementById(`w-pts-${wishId}`).value, 10);
+            if (!w || isNaN(pts) || pts <= 0) {
+                showToast('請輸入大於 0 的目標點數', '⚠️');
+                return;
+            }
+            w.targetPoints = pts;
+            w.status = 'approved';
+            renderTeacherWishes();
+            showToast(`已設定「${w.item}」目標為 ${pts} 點`);
+        }
+
+        function renderTeacherRedemptions() {
+            const container = document.getElementById('t-redemption-list');
+            const list = state.history.filter(h => h.type === 'redeem');
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-sm text-muted text-center py-6">目前尚無學生兌換紀錄</p>`;
+                return;
+            }
+            container.innerHTML = list.map(h => `
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-extrabold text-ink">${h.studentName} — ${h.note}</p>
+                        <p class="text-xs text-muted mt-0.5">${h.time}・扣除 ${Math.abs(h.amount)} 點</p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="toggleClaimed('${h.id}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer shrink-0 ${h.claimed ? 'bg-sage-light text-sage-dark border border-sage/30' : 'bg-mustard-light text-ink border border-mustard/60 hover:bg-mustard'}"
+                    >
+                        ${h.claimed ? '✅ 已領取' : '標記已領取'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleClaimed(historyId) {
+            const h = state.history.find(item => item.id === historyId);
+            if (!h) return;
+            h.claimed = !h.claimed;
+            renderTeacherRedemptions();
+            showToast(h.claimed ? '已標記為已領取' : '已改回待領取');
+        }
+
+        // --- Init ---
+        window.onload = () => {
+            goToStandby();
+        };
+    </script>
+</body>
+</html>
