@@ -88,7 +88,10 @@
                     <p class="text-xs text-muted mt-0.5">仙草幣兌換・限時抽獎券・許願小舖</p>
                 </div>
             </div>
-            <span id="role-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-cream text-ink border border-stone-200"></span>
+            <div class="flex items-center gap-2">
+                <span id="sync-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-muted border border-stone-200">連線中...</span>
+                <span id="role-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-cream text-ink border border-stone-200"></span>
+            </div>
         </div>
     </header>
 
@@ -199,6 +202,7 @@
                         <p class="text-[11px] font-bold text-coral-dark">持有抽獎券</p>
                         <p class="text-2xl font-black text-ink leading-tight"><span id="store-student-tickets">0</span> <span class="text-xs font-bold">張</span></p>
                     </div>
+                    <button type="button" onclick="syncFromCloud(true)" class="px-3.5 py-2.5 rounded-xl bg-sage-light hover:bg-sage text-sage-dark hover:text-white text-xs font-bold transition">重整資料</button>
                     <button type="button" onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold">登出</button>
                 </div>
             </div>
@@ -276,9 +280,10 @@
             <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 id="admin-header-title" class="text-xl font-black text-ink">校管理者後台</h2>
-                    <p id="admin-header-desc" class="text-xs text-muted">資料自動儲存在本機瀏覽器（localStorage）</p>
+                    <p id="admin-header-desc" class="text-xs text-muted">資料自動同步至 Google 試算表（雲端跨裝置共用）</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="syncFromCloud(true)" class="px-3.5 py-2 rounded-xl bg-sage-light hover:bg-sage text-sage-dark hover:text-white text-xs font-bold transition">從雲端重新載入</button>
                     <button type="button" onclick="resetAllDataAndLogs()" class="admin-only px-3.5 py-2 rounded-xl bg-coral-light hover:bg-coral text-coral-dark hover:text-white text-xs font-bold border border-coral/30 transition">全部恢復重置（清紀錄）</button>
                     <button type="button" onclick="goHome()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-ink">登出並返回首頁</button>
                 </div>
@@ -637,6 +642,7 @@
     </div>
 
     <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyd4cVLSvVh2l8-J0I3PP_wspwhjQtCPdqYb_wUP_ez7UBGPygnnkIv7Eeo7FnDyNQsyA/exec';
         const STORAGE_KEY = 'xiancao_passbook_v9';
         const PREV_KEYS = ['xiancao_passbook_v8', 'xiancao_passbook_v7', 'xiancao_passbook_v6', 'xiancao_passbook_v5'];
         const POINT_TO_COIN = 5;
@@ -694,6 +700,16 @@
         let tempGiftImageData = '';
         let tempLotteryPhotoData = '';
 
+        function setSyncBadge(text, type) {
+            const el = document.getElementById('sync-badge');
+            if (!el) return;
+            el.textContent = text;
+            if (type === 'ok') el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sage-light text-sage-dark border border-sage/30';
+            else if (type === 'syncing') el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-mustard-light text-mustard-dark border border-mustard/50';
+            else if (type === 'err') el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-coral-light text-coral-dark border border-coral/30';
+            else el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-muted border border-stone-200';
+        }
+
         function loadDB() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY) || PREV_KEYS.map(k => localStorage.getItem(k)).find(Boolean);
@@ -715,9 +731,68 @@
             } catch (e) {}
             return JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
+
+        async function syncFromCloud(showMsg) {
+            if (!API_URL || !API_URL.startsWith('https://')) return;
+            setSyncBadge('同步中...', 'syncing');
+            try {
+                const res = await fetch(API_URL + '?action=load&_t=' + Date.now());
+                const json = await res.json();
+                if (json && json.ok) {
+                    if (json.exists && json.data) {
+                        const p = json.data;
+                        db = {
+                            ...DEFAULT_DATA,
+                            ...p,
+                            adminPin: p.adminPin || DEFAULT_ADMIN_PIN,
+                            teachers: Array.isArray(p.teachers) ? p.teachers : DEFAULT_DATA.teachers,
+                            pointLogs: Array.isArray(p.pointLogs) ? p.pointLogs : [],
+                            students: (p.students || []).map(s => ({ ...s, tickets: s.tickets || 0 })),
+                            lottery: {
+                                ...DEFAULT_DATA.lottery,
+                                ...(p.lottery || {}),
+                                ticketPool: Array.isArray(p.lottery?.ticketPool) ? p.lottery.ticketPool : [],
+                                results: Array.isArray(p.lottery?.results) ? p.lottery.results : [],
+                                tiers: Array.isArray(p.lottery?.tiers) ? p.lottery.tiers : DEFAULT_DATA.lottery.tiers
+                            }
+                        };
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+                        if (currentStudent) {
+                            const updated = db.students.find(s => s.id === currentStudent.id);
+                            if (updated) currentStudent = updated;
+                        }
+                        if (!document.getElementById('view-scan').classList.contains('hidden')) renderQuickStudents();
+                        if (!document.getElementById('view-store').classList.contains('hidden')) renderStore();
+                        if (!document.getElementById('view-admin').classList.contains('hidden')) renderAdminAll();
+                    }
+                    setSyncBadge('雲端已同步', 'ok');
+                    if (showMsg) alert('已從雲端載入最新資料');
+                } else {
+                    setSyncBadge('雲端異常', 'err');
+                }
+            } catch (e) {
+                console.warn('雲端讀取失敗，暫用本機資料', e);
+                setSyncBadge('離線模式', 'err');
+            }
+        }
+
         function saveDB() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
             catch (e) { alert('瀏覽器儲存空間已滿，請減少上傳過大的圖片！'); }
+            if (API_URL && API_URL.startsWith('https://')) {
+                setSyncBadge('寫入雲端...', 'syncing');
+                fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'save', data: db })
+                })
+                .then(r => r.json())
+                .then(j => setSyncBadge(j && j.ok ? '雲端已同步' : '寫入異常', j && j.ok ? 'ok' : 'err'))
+                .catch(err => {
+                    console.warn('雲端同步失敗', err);
+                    setSyncBadge('同步失敗', 'err');
+                });
+            }
         }
 
         function clearOperationLogsOnly() {
@@ -731,7 +806,7 @@
         }
 
         function resetAllDataAndLogs() {
-            if (!confirm('確定要「全部恢復重置」嗎？這會刪除所有操作紀錄、抽獎券與開獎名單，並還原預設資料。')) return;
+            if (!confirm('確定要「全部恢復重置」嗎？這會刪除所有操作紀錄、抽獎券與開獎名單，並還原預設資料（同步至雲端）。')) return;
             PREV_KEYS.concat(STORAGE_KEY).forEach(k => localStorage.removeItem(k));
             db = JSON.parse(JSON.stringify(DEFAULT_DATA));
             selectedStudentIds.clear();
@@ -1177,6 +1252,7 @@
 
         checkAutoLotteryIfDue();
         goHome();
+        syncFromCloud(false);
     </script>
 </body>
 </html>
