@@ -216,11 +216,20 @@
                 </div>
             </div>
 
+            <!-- Student Pre-order / Pickup Notice Box -->
+            <div id="student-preorder-box" class="bg-mustard-light/70 rounded-3xl border border-mustard/70 p-5 hidden space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-black text-ink">我的預售登記與到貨通知</h3>
+                    <span class="text-[11px] font-bold text-mustard-dark">扣幣排隊中・貨到通知取貨</span>
+                </div>
+                <div id="student-preorder-list" class="flex flex-wrap gap-2 text-xs"></div>
+            </div>
+
             <!-- 1. Gifts Store -->
             <div>
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-black text-ink">1. 禮物兌換商店</h3>
-                    <span class="text-xs text-muted">點圖可放大查看｜已上架許願禮物會自動收錄於此</span>
+                    <span class="text-xs text-muted">點圖可放大查看｜已換完可登記預售（扣幣排隊，貨到通知）</span>
                 </div>
                 <div id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
@@ -589,12 +598,22 @@
             </div>
 
             <!-- Tab 7: Orders -->
-            <div id="tab-orders" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="font-black text-ink text-lg">學生兌換與抽獎核銷紀錄</h3>
-                    <button type="button" onclick="clearOperationLogsOnly()" class="px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold">僅清除操作紀錄</button>
+            <div id="tab-orders" class="admin-panel hidden bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 space-y-6">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-black text-ink text-lg">預售登記與到貨通知（已扣仙草幣排隊）</h3>
+                        <span class="text-xs text-muted">補貨後可先按「貨到通知取貨」，領取後再按「標記已領獎」</span>
+                    </div>
+                    <div id="t-preorders-list" class="space-y-2.5"></div>
                 </div>
-                <div id="t-orders-list" class="space-y-2.5"></div>
+
+                <div class="pt-5 border-t border-stone-100 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-black text-ink text-lg">學生兌換與抽獎核銷紀錄</h3>
+                        <button type="button" onclick="clearOperationLogsOnly()" class="px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold">僅清除操作紀錄</button>
+                    </div>
+                    <div id="t-orders-list" class="space-y-2.5"></div>
+                </div>
             </div>
 
             <!-- Tab 8: Admin Password Change -->
@@ -791,8 +810,7 @@
                     });
                 }
             });
-            if (changed) db.wishes = remaining;
-            else db.wishes = remaining;
+            db.wishes = remaining;
             return changed;
         }
 
@@ -1077,7 +1095,7 @@
         function addToCart(giftId) {
             if (!currentStudent) return;
             const g = db.gifts.find(x => x.id === giftId);
-            if (!g || g.stock <= 0) return showToast('此商品已兌換完畢');
+            if (!g || g.stock <= 0) return showToast('此商品已換完，可改用預售登記');
             const existing = cart.find(x => x.giftId === giftId);
             const nextQty = (existing ? existing.qty : 0) + 1;
             if (nextQty > g.stock) return showToast(`庫存僅剩 ${g.stock} 件`);
@@ -1087,6 +1105,40 @@
             renderStore();
             showToast(`已將「${g.name}」加入購物車`);
         }
+        function registerPreorder(giftId) {
+            if (!currentStudent) return;
+            const g = db.gifts.find(x => x.id === giftId);
+            if (!g) return;
+            if (currentStudent.points < g.points) return alert(`仙草幣不足（預售需扣除 ${g.points} 幣，目前 ${currentStudent.points} 幣）`);
+            if (!confirm(`此商品已換完，是否改為「預售登記」？\n商品：${g.name}\n將立即扣除 ${g.points} 仙草幣排隊，貨到會再通知取貨。`)) return;
+
+            currentStudent.points -= g.points;
+            db.orders.unshift({
+                id: 'PRE_' + Date.now(),
+                time: new Date().toLocaleString('zh-TW'),
+                studentId: currentStudent.id,
+                studentName: currentStudent.name,
+                className: currentStudent.className,
+                giftId: g.id,
+                giftName: `[預售] ${g.name} × 1`,
+                points: g.points,
+                type: 'preorder',
+                notified: false,
+                delivered: false
+            });
+            saveDB();
+            renderStore();
+            alert(`預售登記完成！已扣除 ${g.points} 仙草幣（剩餘 ${currentStudent.points} 幣），貨到會通知你取貨。`);
+        }
+        function notifyPreorderArrival(orderId) {
+            const o = db.orders.find(x => x.id === orderId);
+            if (!o) return;
+            o.notified = true;
+            saveDB();
+            renderAdminAll();
+            showToast(`已標記通知 ${o.studentName}「${o.giftName}」貨到可取貨`);
+        }
+
         function changeCartQty(giftId, delta) {
             const g = db.gifts.find(x => x.id === giftId);
             const idx = cart.findIndex(x => x.giftId === giftId);
@@ -1187,6 +1239,19 @@
             document.getElementById('store-student-tickets').textContent = db.lottery.drawn ? '0（已結算）' : `${currentStudent.tickets || 0} 張`;
             updateCartBadges();
 
+            const myPreorders = db.orders.filter(o => o.type === 'preorder' && o.studentId === currentStudent.id && !o.delivered);
+            const preBox = document.getElementById('student-preorder-box');
+            if (myPreorders.length) {
+                preBox.classList.remove('hidden');
+                document.getElementById('student-preorder-list').innerHTML = myPreorders.map(o => {
+                    const statusLabel = o.notified ? '貨到可取貨！' : '預售排隊中';
+                    const cls = o.notified ? 'bg-sage text-white border-sage' : 'bg-white text-ink border-mustard';
+                    return `<span class="px-3 py-1.5 rounded-full border font-bold ${cls}">${o.giftName}（${o.points} 幣）· ${statusLabel}</span>`;
+                }).join('');
+            } else {
+                preBox.classList.add('hidden');
+            }
+
             document.getElementById('gifts-grid').innerHTML = db.gifts.map(g => {
                 const imgSrc = g.image || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift';
                 const inCart = cart.find(x => x.giftId === g.id)?.qty || 0;
@@ -1194,7 +1259,9 @@
                 const out = g.stock <= 0;
                 const low = currentStudent.points < (getCartTotalCoins() + g.points);
                 const btn = out
-                    ? `<button disabled class="w-full py-2.5 rounded-xl bg-stone-200 text-stone-500 font-bold text-sm">已兌換完畢</button>`
+                    ? (currentStudent.points < g.points
+                        ? `<button disabled class="w-full py-2.5 rounded-xl bg-stone-200 text-stone-500 font-bold text-sm">已換完（預售需 ${g.points} 幣）</button>`
+                        : `<button type="button" onclick="registerPreorder('${g.id}')" class="w-full py-2.5 rounded-xl bg-mustard-dark hover:bg-coral text-white font-bold text-sm">已換完・預售登記（扣 ${g.points} 幣）</button>`)
                     : availStock <= 0
                         ? `<button disabled class="w-full py-2.5 rounded-xl bg-mustard-light text-mustard-dark font-bold text-sm">已達庫存上限（車內 ${inCart}）</button>`
                         : low
@@ -1209,7 +1276,7 @@
                             <h4 class="font-bold text-ink">${g.name}</h4>
                             <span class="px-2.5 py-0.5 rounded-full bg-mustard-light text-mustard-dark font-black text-xs shrink-0">${g.points} 幣</span>
                         </div>
-                        <p class="text-xs text-muted mb-4">剩餘庫存：${g.stock}${inCart ? `（車內 ${inCart}）` : ''}</p>
+                        <p class="text-xs text-muted mb-4">${out ? '現貨已換完，可預售登記' : `剩餘庫存：${g.stock}`}${inCart ? `（車內 ${inCart}）` : ''}</p>
                         <div class="mt-auto">${btn}</div>
                     </div>
                 </div>`;
@@ -1546,11 +1613,12 @@
 
             document.getElementById('admin-gifts-list').innerHTML = db.gifts.map(g => {
                 const imgSrc = g.image || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift';
+                const preCount = db.orders.filter(o => o.type === 'preorder' && !o.delivered && (o.giftId === g.id || o.giftName.includes(g.name))).length;
                 return `<div class="bg-paper rounded-2xl border border-stone-200 p-3 flex flex-col gap-2">
                     <div onclick="openLightbox('${escapeAttr(imgSrc)}', '${escapeAttr(g.name)}')" title="點擊放大查看" class="w-full h-32 bg-white rounded-xl p-2 flex items-center justify-center border border-stone-100 cursor-zoom-in">
                         <img src="${escapeAttr(imgSrc)}" class="max-w-full max-h-full object-contain">
                     </div>
-                    <div class="flex justify-between"><div><p class="font-bold text-sm">${g.name}</p><p class="text-xs text-muted">${g.points} 幣｜庫存 ${g.stock}</p></div><div class="flex gap-2 text-xs font-bold"><button type="button" onclick="editGift('${g.id}')" class="text-sage-dark">編輯</button><button type="button" onclick="deleteGift('${g.id}')" class="text-coral">刪除</button></div></div>
+                    <div class="flex justify-between"><div><p class="font-bold text-sm">${g.name}</p><p class="text-xs text-muted">${g.points} 幣｜庫存 ${g.stock}${preCount ? `｜<span class="text-coral font-bold">預售排隊 ${preCount}</span>` : ''}</p></div><div class="flex gap-2 text-xs font-bold"><button type="button" onclick="editGift('${g.id}')" class="text-sage-dark">編輯</button><button type="button" onclick="deleteGift('${g.id}')" class="text-coral">刪除</button></div></div>
                 </div>`;
             }).join('');
 
@@ -1582,6 +1650,18 @@
                     </div>
                 </div>`;
             }).join('') || '<p class="text-xs text-muted">目前沒有待審核或公告中的許願</p>';
+
+            const preorders = db.orders.filter(o => o.type === 'preorder');
+            document.getElementById('t-preorders-list').innerHTML = preorders.map(o => `<div class="p-3.5 rounded-2xl bg-mustard-light/40 border border-mustard/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div>
+                    <p class="font-bold text-ink">${o.studentName} [${o.className || ''}] ${o.giftName}（已扣 ${o.points} 幣）</p>
+                    <p class="text-muted">${o.time} · ${o.delivered ? '已領獎' : (o.notified ? '已通知貨到可取貨' : '等待補貨通知')}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    ${!o.delivered && !o.notified ? `<button type="button" onclick="notifyPreorderArrival('${o.id}')" class="px-3 py-1.5 rounded-lg bg-mustard-dark text-white font-bold">貨到通知取貨</button>` : ''}
+                    <button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領獎':'標記已領獎'}</button>
+                </div>
+            </div>`).join('') || '<p class="text-xs text-muted">目前沒有預售登記</p>';
 
             document.getElementById('t-orders-list').innerHTML = db.orders.map(o => `<div class="p-3.5 rounded-2xl bg-paper border flex items-center justify-between gap-3 text-xs"><div><p class="font-bold">${o.studentName} [${o.className || ''}] ${o.giftName} (-${o.points} 幣)</p><p class="text-muted">${o.time}</p></div><button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領獎':'標記已領獎'}</button></div>`).join('') || '<p class="text-xs text-muted">尚無紀錄</p>';
         }
