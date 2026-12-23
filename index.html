@@ -220,16 +220,16 @@
             <div id="student-preorder-box" class="bg-mustard-light/70 rounded-3xl border border-mustard/70 p-5 hidden space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <h3 class="text-sm font-black text-ink">我的預售登記與到貨通知</h3>
-                    <span class="text-[11px] font-bold text-mustard-dark">結帳已扣幣排隊・貨到通知取貨</span>
+                    <span class="text-[11px] font-bold text-mustard-dark">扣幣排隊中・貨到通知取貨</span>
                 </div>
                 <div id="student-preorder-list" class="flex flex-wrap gap-2 text-xs"></div>
             </div>
 
             <!-- 1. Gifts Store -->
             <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-black text-ink">1. 禮物兌換商店</h3>
-                    <span class="text-xs text-muted">點圖放大｜可選數量；庫存不足自動拆成「現貨＋預售」放購物車（結帳才扣幣）</span>
+                    <span class="text-xs text-muted">點圖可放大查看｜已換完可登記預售（扣幣排隊，貨到通知）</span>
                 </div>
                 <div id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
@@ -244,7 +244,7 @@
                         </div>
                         <h3 class="text-xl font-black text-ink">2. 星芽限時抽獎券兌換</h3>
                         <p class="text-xs text-muted mt-0.5">
-                            每張 <span id="lottery-cost-label" class="font-black text-coral">20</span> 仙草幣（不限購買張數，每位同學限中 1 份禮物）｜本期已售 <span id="lottery-total-sold" class="font-black text-ink">0</span> 張
+                            每張 <span id="lottery-cost-label" class="font-black text-coral">20</span> 仙草幣（不限購買張數，每位同學限中 1 份禮物）｜本期券池剩餘 <span id="lottery-total-sold" class="font-black text-ink">0</span> 張
                         </p>
                     </div>
 
@@ -669,7 +669,7 @@
                 <h3 class="text-lg font-black text-ink">我的兌換購物車</h3>
                 <button type="button" onclick="closeCartModal()" class="text-xs font-bold text-muted hover:text-ink">關閉</button>
             </div>
-            <div id="cart-items-list" class="space-y-2.5 max-h-72 overflow-y-auto text-xs"></div>
+            <div id="cart-items-list" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
             <div class="pt-3 border-t border-stone-100 space-y-1.5 text-sm">
                 <div class="flex justify-between">
                     <span class="text-muted">購物車總計</span>
@@ -706,8 +706,8 @@
 
     <script>
         const API_URL = 'https://script.google.com/macros/s/AKfycbydxoBHupmOf5pgKPsbcVea1zug9pgdIip_eLoH-updijXMuMkG_UuurY-iegauF0FYBQ/exec';
-        const STORAGE_KEY = 'xiancao_passbook_v12_full_split';
-        const PREV_KEYS = ['xiancao_passbook_v9', 'xiancao_passbook_v8', 'xiancao_passbook_v7', 'xiancao_passbook_v6', 'xiancao_passbook_v5'];
+        const STORAGE_KEY = 'xiancao_passbook_v9';
+        const PREV_KEYS = ['xiancao_passbook_v8', 'xiancao_passbook_v7', 'xiancao_passbook_v6', 'xiancao_passbook_v5'];
         const POINT_TO_COIN = 5;
         const DEFAULT_ADMIN_PIN = '9999';
         const WISH_NOTICE_DAYS = 30;
@@ -719,14 +719,14 @@
                 { id: 'T2', name: '乙班導師', className: '6年乙班', pin: '2222' },
             ],
             students: [
-                { id: 'S01', name: '王小明', className: '6年甲班', pin: '1234', points: 200, tickets: 0 },
-                { id: 'S02', name: '陳小花', className: '6年甲班', pin: '1234', points: 260, tickets: 0 },
-                { id: 'S03', name: '林大寶', className: '6年乙班', pin: '1234', points: 140, tickets: 0 },
+                { id: 'S01', name: '王小明', className: '6年甲班', pin: '1234', points: 100, tickets: 0 },
+                { id: 'S02', name: '陳小花', className: '6年甲班', pin: '1234', points: 200, tickets: 0 },
+                { id: 'S03', name: '林大寶', className: '6年乙班', pin: '1234', points: 60, tickets: 0 },
             ],
             gifts: [
-                { id: 'G01', name: '造型橡皮擦', points: 50, stock: 2, image: 'https://placehold.co/400x260/F4F1DE/3D405B?text=Stock+2' },
-                { id: 'G02', name: '可愛貼紙組', points: 75, stock: 0, image: 'https://placehold.co/400x260/E9EFE6/588157?text=Preorder' },
-                { id: 'G03', name: '文青筆記本', points: 125, stock: 6, image: 'https://placehold.co/400x260/FDE8E1/C85A3D?text=Notebook' },
+                { id: 'G01', name: '造型橡皮擦', points: 50, stock: 8, image: 'https://placehold.co/400x260/F4F1DE/3D405B?text=Eraser' },
+                { id: 'G02', name: '可愛貼紙組', points: 75, stock: 5, image: 'https://placehold.co/400x260/E9EFE6/588157?text=Stickers' },
+                { id: 'G03', name: '文青筆記本', points: 125, stock: 3, image: 'https://placehold.co/400x260/FDE8E1/C85A3D?text=Notebook' },
             ],
             wishes: [
                 { id: 'W1', studentName: '王小明', item: '鬼滅之刃橡皮擦', status: '準備上架', targetPoints: 150, rejectReason: '', rejectedAt: null },
@@ -765,6 +765,7 @@
         let tempGiftImageData = '';
         let tempLotteryPhotoData = '';
         let cart = [];
+        let sessionTicketBought = {};
 
         function escapeAttr(str) {
             return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
@@ -778,1221 +779,1014 @@
             if (isNaN(startMs)) return { days: 0, expired: false, expireDateText: '' };
             const days = Math.floor((Date.now() - startMs) / (1000 * 60 * 60 * 24));
             const expireDate = new Date(startMs + WISH_NOTICE_DAYS * 24 * 60 * 60 * 1000);
-            return { days, expired: days >= WISH_NOTICE_DAYS, expireDateText: expireDate.toLocaleDateString('zh-TW') };
+            return {
+                days,
+                expired: days >= WISH_NOTICE_DAYS,
+                expireDateText: expireDate.toLocaleDateString('zh-TW')
+            };
         }
         function migrateWishesAutoTransfer() {
             let changed = false;
             const remaining = [];
             (db.wishes || []).forEach(w => {
                 if (w.status === '已上架') {
-                    const exists = (db.gifts || []).some(g => g.name === w.item);
+                    const exists = db.gifts.some(g => g.name === w.item);
                     if (!exists) {
                         db.gifts.push({
-                            id: 'G-WISH-' + (w.id || Date.now()),
+                            id: 'G_WISH_' + (w.id || Date.now()),
                             name: w.item,
-                            points: Number(w.targetPoints) || 100,
-                            stock: 3,
+                            points: Math.max(10, parseInt(w.targetPoints, 10) || 100),
+                            stock: 5,
                             image: 'https://placehold.co/400x260/E9EFE6/588157?text=Wish+Gift'
                         });
                     }
                     changed = true;
                 } else {
-                    remaining.push(w);
+                    remaining.push({
+                        ...w,
+                        status: isWishRejectedStatus(w.status) ? '這願望太難了' : (w.status || '審核中'),
+                        rejectReason: w.rejectReason || '',
+                        rejectedAt: isWishRejectedStatus(w.status) ? (w.rejectedAt || Date.now()) : null
+                    });
                 }
             });
-            if (changed) db.wishes = remaining;
+            db.wishes = remaining;
+            return changed;
+        }
+
+        function openLightbox(src, title) {
+            if (!src) return;
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-title').textContent = title || '圖片預覽';
+            const m = document.getElementById('modal-lightbox');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeLightbox() {
+            const m = document.getElementById('modal-lightbox');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            document.getElementById('lightbox-img').src = '';
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+        }
+
+        function setSyncBadge(text, type) {
+            const el = document.getElementById('sync-badge');
+            if (!el) return;
+            el.textContent = text;
+            if (type === 'ok') el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sage-light text-sage-dark border border-sage/30';
+            else if (type === 'syncing') el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-mustard-light text-mustard-dark border border-mustard/50';
+            else if (type === 'err') el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-coral-light text-coral-dark border border-coral/30';
+            else el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-muted border border-stone-200';
         }
 
         function loadDB() {
             try {
-                let raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) {
-                    for (const k of PREV_KEYS) {
-                        const old = localStorage.getItem(k);
-                        if (old) { raw = old; break; }
-                    }
+                const raw = localStorage.getItem(STORAGE_KEY) || PREV_KEYS.map(k => localStorage.getItem(k)).find(Boolean);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (!p.adminPin) p.adminPin = DEFAULT_ADMIN_PIN;
+                    if (!Array.isArray(p.teachers)) p.teachers = DEFAULT_DATA.teachers;
+                    if (!Array.isArray(p.pointLogs)) p.pointLogs = [];
+                    p.students = (p.students || []).map(s => ({ ...s, tickets: s.tickets || 0 }));
+                    p.lottery = {
+                        ...DEFAULT_DATA.lottery,
+                        ...(p.lottery || {}),
+                        noticeEnabled: p.lottery?.noticeEnabled !== undefined ? Boolean(p.lottery.noticeEnabled) : true,
+                        ticketPool: Array.isArray(p.lottery?.ticketPool) ? p.lottery.ticketPool : [],
+                        results: Array.isArray(p.lottery?.results) ? p.lottery.results : [],
+                        tiers: Array.isArray(p.lottery?.tiers) ? p.lottery.tiers : DEFAULT_DATA.lottery.tiers
+                    };
+                    return p;
                 }
-                if (!raw) return structuredClone(DEFAULT_DATA);
-                const parsed = JSON.parse(raw);
-                const merged = {
-                    ...structuredClone(DEFAULT_DATA),
-                    ...parsed,
-                    lottery: { ...structuredClone(DEFAULT_DATA.lottery), ...(parsed.lottery || {}) }
-                };
-                if (!Array.isArray(merged.orders)) merged.orders = [];
-                if (!Array.isArray(merged.pointLogs)) merged.pointLogs = [];
-                if (!Array.isArray(merged.teachers)) merged.teachers = structuredClone(DEFAULT_DATA.teachers);
-                return merged;
-            } catch {
-                return structuredClone(DEFAULT_DATA);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        async function syncFromCloud(showMsg) {
+            if (!API_URL || !API_URL.startsWith('https://')) return;
+            setSyncBadge('同步中...', 'syncing');
+            try {
+                const res = await fetch(API_URL + '?action=load&_t=' + Date.now());
+                const json = await res.json();
+                if (json && json.ok) {
+                    if (json.exists && json.data) {
+                        const p = json.data;
+                        db = {
+                            ...DEFAULT_DATA,
+                            ...p,
+                            adminPin: p.adminPin || DEFAULT_ADMIN_PIN,
+                            teachers: Array.isArray(p.teachers) ? p.teachers : DEFAULT_DATA.teachers,
+                            pointLogs: Array.isArray(p.pointLogs) ? p.pointLogs : [],
+                            students: (p.students || []).map(s => ({ ...s, tickets: s.tickets || 0 })),
+                            lottery: {
+                                ...DEFAULT_DATA.lottery,
+                                ...(p.lottery || {}),
+                                noticeEnabled: p.lottery?.noticeEnabled !== undefined ? Boolean(p.lottery.noticeEnabled) : true,
+                                ticketPool: Array.isArray(p.lottery?.ticketPool) ? p.lottery.ticketPool : [],
+                                results: Array.isArray(p.lottery?.results) ? p.lottery.results : [],
+                                tiers: Array.isArray(p.lottery?.tiers) ? p.lottery.tiers : DEFAULT_DATA.lottery.tiers
+                            }
+                        };
+                        const moved = migrateWishesAutoTransfer();
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+                        if (moved) saveDB();
+                        if (currentStudent) {
+                            const updated = db.students.find(s => s.id === currentStudent.id);
+                            if (updated) currentStudent = updated;
+                        }
+                        if (!document.getElementById('view-scan').classList.contains('hidden')) renderQuickStudents();
+                        if (!document.getElementById('view-store').classList.contains('hidden')) renderStore();
+                        if (!document.getElementById('view-admin').classList.contains('hidden')) renderAdminAll();
+                    }
+                    setSyncBadge('雲端已同步', 'ok');
+                    if (showMsg) alert('已從雲端載入最新資料');
+                } else {
+                    setSyncBadge('雲端異常', 'err');
+                }
+            } catch (e) {
+                console.warn('雲端讀取失敗，暫用本機資料', e);
+                setSyncBadge('離線模式', 'err');
             }
         }
 
         function saveDB() {
-            migrateWishesAutoTransfer();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-            pushCloudAsync();
-        }
-
-        function setSyncBadge(text, cls) {
-            const el = document.getElementById('sync-badge');
-            el.textContent = text;
-            el.className = `px-2.5 py-1 rounded-full text-[11px] font-bold border ${cls}`;
-        }
-
-        function pushCloudAsync() {
-            if (!API_URL) return;
-            setSyncBadge('同步中...', 'bg-mustard-light text-mustard-dark border-mustard/60');
-            fetch(API_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'syncAll', payload: db })
-            }).then(() => {
-                setSyncBadge('已同步雲端', 'bg-sage-light text-sage-dark border-sage/30');
-            }).catch(() => {
-                setSyncBadge('本機暫存', 'bg-stone-100 text-muted border-stone-200');
-            });
-        }
-
-        function syncFromCloud(showToastMsg = false) {
-            if (!API_URL) return;
-            setSyncBadge('讀取雲端...', 'bg-mustard-light text-mustard-dark border-mustard/60');
-            fetch(API_URL).then(r => r.json()).then(res => {
-                if (res && res.data) {
-                    db = {
-                        ...structuredClone(DEFAULT_DATA),
-                        ...res.data,
-                        lottery: { ...structuredClone(DEFAULT_DATA.lottery), ...(res.data.lottery || {}) }
-                    };
-                    migrateWishesAutoTransfer();
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-                    setSyncBadge('已同步雲端', 'bg-sage-light text-sage-dark border-sage/30');
-                    renderQuickStudents();
-                    if (currentStudent) renderStore();
-                    if (currentRole) renderAdmin();
-                    if (showToastMsg) showToast('已從雲端同步最新資料');
-                }
-            }).catch(() => {
-                setSyncBadge('本機快取', 'bg-stone-100 text-muted border-stone-200');
-                if (showToastMsg) showToast('目前使用本機快取資料');
-            });
-        }
-
-        function showToast(msg) {
-            const el = document.getElementById('toast-banner');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
-        }
-
-        function showView(id) {
-            ['view-scan', 'view-pin', 'view-store', 'view-admin'].forEach(v => {
-                document.getElementById(v).classList.toggle('hidden', v !== id);
-            });
-        }
-
-        function goHome() {
-            currentStudent = null;
-            currentRole = null;
-            currentTeacher = null;
-            cart = [];
-            document.getElementById('role-badge').classList.add('hidden');
-            updateCartBadge();
-            closeCartModal();
-            showView('view-scan');
-            renderQuickStudents();
-        }
-
-        function openLightbox(src, title = '圖片預覽') {
-            if (!src) return;
-            document.getElementById('lightbox-img').src = src;
-            document.getElementById('lightbox-title').textContent = title;
-            const m = document.getElementById('modal-lightbox');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function closeLightbox() {
-            const m = document.getElementById('modal-lightbox');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-
-        // Student Scan & PIN
-        function renderQuickStudents() {
-            document.getElementById('quick-students').innerHTML = db.students.map(s => `
-                <button type="button" onclick="startStudentPin('${escapeAttr(s.id)}')" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-cream border border-stone-200 text-xs font-bold text-ink">
-                    ${s.id} ${s.name}（${s.points}幣）
-                </button>
-            `).join('');
-        }
-        function handleScanSubmit(e) {
-            e.preventDefault();
-            const code = document.getElementById('barcode-input').value.trim().toUpperCase();
-            const err = document.getElementById('scan-error');
-            const found = db.students.find(s => s.id.toUpperCase() === code);
-            if (!found) {
-                err.textContent = '找不到此條碼，請確認或點選下方測試按鈕。';
-                err.classList.remove('hidden');
-                return;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+            catch (e) { alert('瀏覽器儲存空間已滿，請減少上傳過大的圖片！'); }
+            if (API_URL && API_URL.startsWith('https://')) {
+                setSyncBadge('寫入雲端...', 'syncing');
+                fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'save', data: db })
+                })
+                .then(r => r.json())
+                .then(j => setSyncBadge(j && j.ok ? '雲端已同步' : '寫入異常', j && j.ok ? 'ok' : 'err'))
+                .catch(err => {
+                    console.warn('雲端同步失敗', err);
+                    setSyncBadge('同步失敗', 'err');
+                });
             }
-            err.classList.add('hidden');
-            startStudentPin(found.id);
         }
-        function startStudentPin(id) {
-            const s = db.students.find(x => x.id === id);
-            if (!s) return;
-            currentStudent = s;
-            pinBuffer = '';
-            document.getElementById('pin-student-name').textContent = `${s.name}（${s.id}）`;
-            document.getElementById('pin-direct-input').value = '';
-            document.getElementById('pin-error').classList.add('hidden');
-            updatePinDots();
-            showView('view-pin');
-            setTimeout(() => document.getElementById('pin-direct-input').focus(), 60);
+
+        function clearOperationLogsOnly() {
+            if (!confirm('確定清除所有點數入帳紀錄與兌換／抽獎紀錄？（學生名單與餘額會保留）')) return;
+            db.pointLogs = [];
+            db.orders = [];
+            db.lottery.results = [];
+            saveDB();
+            renderAdminAll();
+            alert('已清除所有操作紀錄');
         }
-        function handleDirectPinInput(val) {
-            pinBuffer = String(val || '').replace(/\D/g, '').slice(0, 4);
-            document.getElementById('pin-direct-input').value = pinBuffer;
-            updatePinDots();
+
+        function resetAllDataAndLogs() {
+            if (!confirm('確定要「全部恢復重置」嗎？這會刪除所有操作紀錄、抽獎券與開獎名單，並還原預設資料（同步至雲端）。')) return;
+            PREV_KEYS.concat(STORAGE_KEY).forEach(k => localStorage.removeItem(k));
+            db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            selectedStudentIds.clear();
+            selectedTeacherIds.clear();
+            cart = [];
+            sessionTicketBought = {};
+            saveDB();
+            renderAdminAll();
+            alert('已完成全部恢復重置，並清除所有操作紀錄');
         }
-        function pressPin(d) {
-            if (pinBuffer.length >= 4) return;
-            pinBuffer += d;
-            document.getElementById('pin-direct-input').value = pinBuffer;
-            updatePinDots();
+
+        function getLotteryWindowState() {
+            const now = Date.now();
+            const start = db.lottery.startAt ? new Date(db.lottery.startAt).getTime() : null;
+            const end = db.lottery.endAt ? new Date(db.lottery.endAt).getTime() : null;
+            if (start && now < start) return 'before';
+            if (end && now > end) return 'expired';
+            return 'open';
         }
-        function backspacePin() {
-            pinBuffer = pinBuffer.slice(0, -1);
-            document.getElementById('pin-direct-input').value = pinBuffer;
-            updatePinDots();
+        function checkAutoLotteryIfDue() {
+            if (getLotteryWindowState() === 'expired' && db.lottery.drawMode === 'auto' && !db.lottery.drawn && db.lottery.ticketPool.length > 0) {
+                executeBatchLotteryDraw(false);
+            }
         }
-        function clearPin() {
-            pinBuffer = '';
-            document.getElementById('pin-direct-input').value = '';
-            updatePinDots();
+
+        function showView(viewId) {
+            ['view-scan', 'view-pin', 'view-store', 'view-admin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            const showCart = viewId === 'view-store' && Boolean(currentStudent);
+            document.getElementById('cart-top-btn').classList.toggle('hidden', !showCart);
         }
-        function togglePinVisibility() {
-            const inp = document.getElementById('pin-direct-input');
-            const isPwd = inp.type === 'password';
-            inp.type = isPwd ? 'text' : 'password';
-            document.getElementById('pin-eye-label').textContent = isPwd ? '隱藏' : '顯示';
+        function goHome() {
+            currentStudent = null; currentRole = null; currentTeacher = null; pinBuffer = ''; cart = [];
+            document.getElementById('role-badge').classList.add('hidden');
+            document.getElementById('cart-top-btn').classList.add('hidden');
+            closeCartModal();
+            document.getElementById('barcode-input').value = '';
+            document.getElementById('scan-error').classList.add('hidden');
+            renderQuickStudents(); showView('view-scan');
+            setTimeout(() => document.getElementById('barcode-input').focus(), 60);
         }
-        function updatePinDots() {
-            document.querySelectorAll('#pin-dots span').forEach((dot, i) => {
-                dot.className = i < pinBuffer.length
-                    ? 'w-3.5 h-3.5 rounded-full bg-sage border-2 border-sage transition'
-                    : 'w-3.5 h-3.5 rounded-full border-2 border-stone-300 transition';
+        function openStaffModal() {
+            selectedStaffRole = 'teacher'; selectStaffRole('teacher');
+            document.getElementById('staff-pwd-input').value = '';
+            document.getElementById('staff-pwd-err').classList.add('hidden');
+            const m = document.getElementById('modal-staff-login'); m.classList.remove('hidden'); m.classList.add('flex');
+            setTimeout(() => document.getElementById('staff-pwd-input').focus(), 60);
+        }
+        function closeStaffModal() { const m = document.getElementById('modal-staff-login'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function selectStaffRole(role) {
+            selectedStaffRole = role;
+            document.getElementById('staff-role-teacher').className = role === 'teacher' ? 'py-2.5 rounded-xl text-xs font-bold border border-sage bg-sage text-white' : 'py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink';
+            document.getElementById('staff-role-admin').className = role === 'admin' ? 'py-2.5 rounded-xl text-xs font-bold border border-coral bg-coral text-white' : 'py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink';
+        }
+        function verifyStaffLogin() {
+            const pwd = document.getElementById('staff-pwd-input').value.trim(), err = document.getElementById('staff-pwd-err');
+            if (selectedStaffRole === 'admin') {
+                if (pwd !== String(db.adminPin)) { err.classList.remove('hidden'); return; }
+                err.classList.add('hidden'); currentRole = 'admin'; currentTeacher = null; closeStaffModal(); openAdminDashboard('admin');
+            } else {
+                const t = db.teachers.find(x => String(x.pin) === pwd);
+                if (!t) { err.textContent = '查無此導師密碼'; err.classList.remove('hidden'); return; }
+                err.classList.add('hidden'); currentRole = 'teacher'; currentTeacher = t; closeStaffModal(); openAdminDashboard('teacher');
+            }
+        }
+        function openAdminDashboard(role) {
+            checkAutoLotteryIfDue();
+            const badge = document.getElementById('role-badge'); badge.classList.remove('hidden');
+            if (role === 'teacher') {
+                badge.textContent = `導師：${currentTeacher.name}（${currentTeacher.className}）`;
+                document.getElementById('admin-header-title').textContent = `${currentTeacher.className} 導師點數登錄`;
+                document.getElementById('admin-header-desc').textContent = '僅可查詢、登錄與修正本班學生點數（自動 ×5 換算仙草幣）';
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+            } else {
+                badge.textContent = '校管理者模式';
+                document.getElementById('admin-header-title').textContent = '校管理者後台';
+                document.getElementById('admin-header-desc').textContent = '擁有全部權限（導師帳號、批次名單、獎品、限時抽獎、改密碼）';
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+            }
+            showView('view-admin'); switchAdminTab('points'); updateCoinPreview();
+        }
+        function switchAdminTab(tab) {
+            if (currentRole === 'teacher' && tab !== 'points') return;
+            document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.admin-tab').forEach(btn => {
+                const extra = btn.classList.contains('admin-only') ? 'admin-only' : '';
+                btn.className = btn.dataset.tab === tab ? `admin-tab ${extra} px-4 py-2 rounded-xl text-sm font-bold border border-sage bg-sage text-white` : `admin-tab ${extra} px-4 py-2 rounded-xl text-sm font-bold border border-stone-200 bg-white text-ink hover:bg-cream`;
             });
+            renderAdminAll();
         }
+
+        function renderQuickStudents() {
+            document.getElementById('quick-students').innerHTML = db.students.slice(0, 8).map(s => `<button type="button" onclick="quickSelectStudent('${s.id}')" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-cream border border-stone-200 text-xs font-bold text-ink">${s.id} ${s.name}</button>`).join('');
+        }
+        function quickSelectStudent(id) { document.getElementById('barcode-input').value = id; handleScanById(id); }
+        function handleScanSubmit(e) { e.preventDefault(); handleScanById(document.getElementById('barcode-input').value.trim().toUpperCase()); }
+        function handleScanById(code) {
+            const err = document.getElementById('scan-error'), found = db.students.find(s => s.id.toUpperCase() === code);
+            if (!found) { err.textContent = `找不到條碼「${code}」`; err.classList.remove('hidden'); return; }
+            err.classList.add('hidden'); currentStudent = found; pinBuffer = '';
+            document.getElementById('pin-student-name').textContent = `${found.name} (${found.id})`;
+            document.getElementById('pin-error').classList.add('hidden');
+            const inp = document.getElementById('pin-direct-input'); inp.type = 'password'; inp.value = '';
+            document.getElementById('pin-eye-label').textContent = '顯示';
+            updatePinDots(); showView('view-pin'); setTimeout(() => inp.focus(), 60);
+        }
+        function syncPinInput(val) { const d = String(val || '').replace(/\D/g, '').slice(0, 4); pinBuffer = d; const inp = document.getElementById('pin-direct-input'); if (inp.value !== d) inp.value = d; updatePinDots(); }
+        function handleDirectPinInput(val) { syncPinInput(val); if (pinBuffer.length === 4) setTimeout(checkPin, 120); }
+        function togglePinVisibility() { const inp = document.getElementById('pin-direct-input'); const h = inp.type === 'password'; inp.type = h ? 'text' : 'password'; document.getElementById('pin-eye-label').textContent = h ? '隱藏' : '顯示'; inp.focus(); }
+        function updatePinDots() { document.querySelectorAll('#pin-dots span').forEach((d, i) => { d.className = i < pinBuffer.length ? 'w-3.5 h-3.5 rounded-full bg-sage border-2 border-sage scale-110 transition' : 'w-3.5 h-3.5 rounded-full border-2 border-stone-300 transition'; }); }
+        function pressPin(d) { if (!currentStudent || pinBuffer.length >= 4) return; syncPinInput(pinBuffer + d); if (pinBuffer.length === 4) setTimeout(checkPin, 120); }
+        function backspacePin() { syncPinInput(pinBuffer.slice(0, -1)); }
+        function clearPin() { syncPinInput(''); }
         function checkPin() {
             if (!currentStudent) return;
-            if (pinBuffer !== String(currentStudent.pin)) {
-                document.getElementById('pin-error').classList.remove('hidden');
-                return;
-            }
-            cart = [];
-            updateCartBadge();
-            renderStore();
-            showView('view-store');
-        }
-
-        // Student Store
-        function renderStore() {
-            const s = db.students.find(x => x.id === currentStudent.id) || currentStudent;
-            currentStudent = s;
-            document.getElementById('store-student-name').textContent = s.name;
-            document.getElementById('store-student-id').textContent = `(${s.id})`;
-            document.getElementById('store-student-class').textContent = s.className || '';
-            document.getElementById('store-student-points').textContent = s.points;
-            document.getElementById('store-student-tickets').textContent = s.tickets || 0;
-
-            renderGiftsGrid();
-            renderStudentPreorders();
-            renderLotteryStore();
-            renderWishBoard();
-            updateCartBadge();
-        }
-
-        function renderGiftsGrid() {
-            document.getElementById('gifts-grid').innerHTML = db.gifts.map(g => {
-                const stock = Math.max(0, Number(g.stock) || 0);
-                const badge = stock > 0
-                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-light text-sage-dark">現貨 ${stock}</span>`
-                    : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-coral-light text-coral-dark">已換完・可預售</span>`;
-                const defaultQty = stock > 0 && stock < 5 ? Math.min(5, stock + 1) : 1;
-                return `
-                    <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm overflow-hidden flex flex-col">
-                        <div class="h-40 bg-paper flex items-center justify-center p-3 border-b border-stone-100 cursor-zoom-in" onclick="openLightbox('${escapeAttr(g.image)}', '${escapeAttr(g.name)}')">
-                            <img src="${escapeAttr(g.image)}" alt="${escapeAttr(g.name)}" class="max-h-full object-contain rounded-xl">
-                        </div>
-                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                            <div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <h4 class="font-black text-ink">${g.name}</h4>
-                                    ${badge}
-                                </div>
-                                <p class="text-sm font-black text-coral mt-1">${g.points} 仙草幣 / 份</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <label class="text-xs font-bold text-muted">數量</label>
-                                <input id="qty-${escapeAttr(g.id)}" type="number" min="1" value="${defaultQty}" class="w-16 text-center px-2 py-2 rounded-xl border border-stone-200 text-sm font-black">
-                                <button type="button" onclick="addGiftFromCard('${escapeAttr(g.id)}')" class="flex-1 py-2 rounded-xl ${stock > 0 ? 'bg-sage hover:bg-sage-dark' : 'bg-mustard-dark'} text-white text-xs font-bold transition">
-                                    ${stock > 0 ? '加入購物車' : '加入預售車'}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function getCartKey(giftId, isPreorder) {
-            return isPreorder ? `${giftId}__pre` : String(giftId);
-        }
-
-        function addGiftFromCard(giftId) {
-            const qty = Math.max(1, parseInt(document.getElementById(`qty-${giftId}`)?.value, 10) || 1);
-            addGiftToCartSmart(giftId, qty);
-        }
-
-        function addGiftToCartSmart(giftId, requestedQty = 1) {
-            const gift = db.gifts.find(g => g.id === giftId);
-            if (!gift) return;
-            const want = Math.max(1, parseInt(requestedQty, 10) || 1);
-            const stock = Math.max(0, Number(gift.stock) || 0);
-
-            const spotItem = cart.find(c => c.giftId === giftId && !c.isPreorder);
-            const alreadySpot = spotItem ? spotItem.qty : 0;
-            const availableSpot = Math.max(0, stock - alreadySpot);
-
-            const spotToAdd = Math.min(want, availableSpot);
-            const preToAdd = want - spotToAdd;
-
-            if (spotToAdd > 0) {
-                const key = getCartKey(giftId, false);
-                if (spotItem) spotItem.qty += spotToAdd;
-                else cart.push({ key, giftId, name: gift.name, points: Number(gift.points) || 0, isPreorder: false, qty: spotToAdd });
-            }
-            if (preToAdd > 0) {
-                const key = getCartKey(giftId, true);
-                const preItem = cart.find(c => c.key === key);
-                if (preItem) preItem.qty += preToAdd;
-                else cart.push({ key, giftId, name: gift.name, points: Number(gift.points) || 0, isPreorder: true, qty: preToAdd });
-
-                const msg = spotToAdd > 0
-                    ? `「${gift.name}」現貨剩 ${spotToAdd} 份已放現貨區，其餘 ${preToAdd} 份已轉為預售登記（結帳才扣幣，不會直接扣款）。`
-                    : `「${gift.name}」目前缺貨，已將 ${preToAdd} 份加入預售登記（結帳才扣幣，不會直接扣款）。`;
-                alert(msg);
+            if (pinBuffer === String(currentStudent.pin)) {
+                checkAutoLotteryIfDue();
+                cart = [];
+                const b = document.getElementById('role-badge'); b.textContent = `學生：${currentStudent.name}`; b.classList.remove('hidden');
+                renderStore(); showView('view-store');
             } else {
-                showToast(`已將 ${gift.name} ×${spotToAdd} 加入購物車`);
+                document.getElementById('pin-error').classList.remove('hidden');
+                const w = document.getElementById('pin-dots'); w.classList.add('animate-shake'); setTimeout(() => w.classList.remove('animate-shake'), 350);
+                syncPinInput(''); document.getElementById('pin-direct-input').focus();
             }
-            updateCartBadge();
         }
 
-        function updateCartBadge() {
-            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-            document.getElementById('cart-count-badge').textContent = totalQty;
-            const sc = document.getElementById('store-cart-count');
-            if (sc) sc.textContent = totalQty;
-            document.getElementById('cart-top-btn').classList.toggle('hidden', !currentStudent);
+        function getCartTotalQty() { return cart.reduce((sum, item) => sum + item.qty, 0); }
+        function getCartTotalCoins() {
+            return cart.reduce((sum, item) => {
+                const g = db.gifts.find(x => x.id === item.giftId);
+                return sum + (g ? g.points * item.qty : 0);
+            }, 0);
         }
-
-        function openCartModal() {
+        function updateCartBadges() {
+            const qty = getCartTotalQty();
+            const topBadge = document.getElementById('cart-count-badge');
+            const storeBadge = document.getElementById('store-cart-count');
+            if (topBadge) topBadge.textContent = qty;
+            if (storeBadge) storeBadge.textContent = qty;
+        }
+        function addToCart(giftId) {
             if (!currentStudent) return;
+            const g = db.gifts.find(x => x.id === giftId);
+            if (!g || g.stock <= 0) return showToast('此商品已換完，可改用預售登記');
+            const existing = cart.find(x => x.giftId === giftId);
+            const nextQty = (existing ? existing.qty : 0) + 1;
+            if (nextQty > g.stock) return showToast(`庫存僅剩 ${g.stock} 件`);
+            if (existing) existing.qty = nextQty;
+            else cart.push({ giftId, qty: 1 });
+            updateCartBadges();
+            renderStore();
+            showToast(`已將「${g.name}」加入購物車`);
+        }
+        function registerPreorder(giftId) {
+            if (!currentStudent) return;
+            const g = db.gifts.find(x => x.id === giftId);
+            if (!g) return;
+            if (currentStudent.points < g.points) return alert(`仙草幣不足（預售需扣除 ${g.points} 幣，目前 ${currentStudent.points} 幣）`);
+            if (!confirm(`此商品已換完，是否改為「預售登記」？\n商品：${g.name}\n將立即扣除 ${g.points} 仙草幣排隊，貨到會再通知取貨。`)) return;
+
+            currentStudent.points -= g.points;
+            db.orders.unshift({
+                id: 'PRE_' + Date.now(),
+                time: new Date().toLocaleString('zh-TW'),
+                studentId: currentStudent.id,
+                studentName: currentStudent.name,
+                className: currentStudent.className,
+                giftId: g.id,
+                giftName: `[預售] ${g.name} × 1`,
+                points: g.points,
+                type: 'preorder',
+                notified: false,
+                delivered: false
+            });
+            saveDB();
+            renderStore();
+            alert(`預售登記完成！已扣除 ${g.points} 仙草幣（剩餘 ${currentStudent.points} 幣），貨到會通知你取貨。`);
+        }
+        function notifyPreorderArrival(orderId) {
+            const o = db.orders.find(x => x.id === orderId);
+            if (!o) return;
+            o.notified = true;
+            saveDB();
+            renderAdminAll();
+            showToast(`已標記通知 ${o.studentName}「${o.giftName}」貨到可取貨`);
+        }
+
+        function changeCartQty(giftId, delta) {
+            const g = db.gifts.find(x => x.id === giftId);
+            const idx = cart.findIndex(x => x.giftId === giftId);
+            if (idx === -1 || !g) return;
+            const nextQty = cart[idx].qty + delta;
+            if (nextQty <= 0) cart.splice(idx, 1);
+            else if (nextQty > g.stock) return showToast(`庫存僅剩 ${g.stock} 件`);
+            else cart[idx].qty = nextQty;
+            updateCartBadges();
+            renderCartModal();
+            renderStore();
+        }
+        function clearCart() {
+            cart = [];
+            updateCartBadges();
+            renderCartModal();
+            renderStore();
+        }
+        function openCartModal() {
             renderCartModal();
             const m = document.getElementById('modal-cart');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
+            m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeCartModal() {
             const m = document.getElementById('modal-cart');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
+            m.classList.add('hidden'); m.classList.remove('flex');
         }
-
         function renderCartModal() {
             const list = document.getElementById('cart-items-list');
             if (!cart.length) {
-                list.innerHTML = '<p class="text-center text-muted py-6">購物車目前是空的</p>';
+                list.innerHTML = '<p class="text-muted text-center py-6">購物車目前是空的，先挑選想兌換的禮物吧！</p>';
             } else {
                 list.innerHTML = cart.map(item => {
-                    const tag = item.isPreorder
-                        ? '<span class="px-2 py-0.5 rounded-full bg-mustard-light text-mustard-dark font-bold">預售排隊</span>'
-                        : '<span class="px-2 py-0.5 rounded-full bg-sage-light text-sage-dark font-bold">現貨</span>';
-                    return `
-                        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-paper border border-stone-200">
-                            <div>
-                                <div class="flex items-center gap-1.5 font-black text-ink">${item.name} ${tag}</div>
-                                <div class="text-muted mt-0.5">${item.points} 幣 × ${item.qty} ＝ <span class="font-bold text-ink">${item.points * item.qty} 幣</span></div>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="updateCartItemQty('${escapeAttr(item.key)}', -1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-black">-</button>
-                                <span class="w-6 text-center font-black">${item.qty}</span>
-                                <button type="button" onclick="updateCartItemQty('${escapeAttr(item.key)}', 1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-black">+</button>
-                            </div>
+                    const g = db.gifts.find(x => x.id === item.giftId);
+                    if (!g) return '';
+                    return `<div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-paper border border-stone-200">
+                        <div class="min-w-0">
+                            <p class="font-bold text-ink truncate">${g.name}</p>
+                            <p class="text-[11px] text-muted">${g.points} 幣 × ${item.qty} ＝ ${g.points * item.qty} 幣</p>
                         </div>
-                    `;
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="changeCartQty('${g.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-black">-</button>
+                            <span class="w-6 text-center font-black">${item.qty}</span>
+                            <button type="button" onclick="changeCartQty('${g.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-black">+</button>
+                        </div>
+                    </div>`;
                 }).join('');
             }
-            const total = cart.reduce((sum, i) => sum + i.points * i.qty, 0);
+            const total = getCartTotalCoins();
             const balance = currentStudent ? currentStudent.points : 0;
             document.getElementById('cart-total-coins').textContent = `${total} 幣`;
             const afterEl = document.getElementById('cart-after-coins');
             afterEl.textContent = `${balance - total} 幣`;
             afterEl.className = balance - total < 0 ? 'font-black text-coral' : 'font-black text-sage-dark';
         }
-
-        function updateCartItemQty(key, delta) {
-            const item = cart.find(c => c.key === key);
-            if (!item) return;
-            const nextQty = item.qty + delta;
-            if (nextQty <= 0) {
-                cart = cart.filter(c => c.key !== key);
-                renderCartModal();
-                updateCartBadge();
-                return;
-            }
-            if (!item.isPreorder) {
-                const gift = db.gifts.find(g => g.id === item.giftId);
-                const maxStock = gift ? Math.max(0, Number(gift.stock) || 0) : 0;
-                if (nextQty > maxStock) {
-                    showToast(`現貨最多只能選 ${maxStock} 份，超出的請改加預售`);
-                    return;
-                }
-            }
-            item.qty = nextQty;
-            renderCartModal();
-            updateCartBadge();
-        }
-
-        function clearCart() {
-            cart = [];
-            updateCartBadge();
-            renderCartModal();
-        }
-
         function checkoutCart() {
-            if (!currentStudent || !cart.length) return;
-            const normalized = [];
-            let reSplitNotice = false;
+            if (!currentStudent || !cart.length) return showToast('購物車沒有商品');
+            const merged = [];
             for (const item of cart) {
-                const gift = db.gifts.find(g => g.id === item.giftId);
-                if (!gift) continue;
-                if (!item.isPreorder) {
-                    const stock = Math.max(0, Number(gift.stock) || 0);
-                    const spotTake = Math.min(item.qty, stock);
-                    const overflowPre = item.qty - spotTake;
-                    if (spotTake > 0) normalized.push({ ...item, qty: spotTake, isPreorder: false });
-                    if (overflowPre > 0) {
-                        reSplitNotice = true;
-                        normalized.push({ ...item, key: getCartKey(item.giftId, true), qty: overflowPre, isPreorder: true });
-                    }
-                } else {
-                    normalized.push({ ...item });
-                }
+                const g = db.gifts.find(x => x.id === item.giftId);
+                if (!g) return alert('部分商品已不存在，請重新整理');
+                if (item.qty > g.stock) return alert(`「${g.name}」庫存不足（剩餘 ${g.stock}）`);
+                merged.push({ gift: g, qty: item.qty });
             }
-            const totalCost = normalized.reduce((sum, i) => sum + i.points * i.qty, 0);
-            if (currentStudent.points < totalCost) {
-                alert(`仙草幣不足！本次結帳需要 ${totalCost} 幣，目前剩餘 ${currentStudent.points} 幣。`);
-                return;
-            }
+            const totalCoins = merged.reduce((sum, x) => sum + x.gift.points * x.qty, 0);
+            if (currentStudent.points < totalCoins) return alert(`仙草幣不足（需要 ${totalCoins} 幣，目前 ${currentStudent.points} 幣）`);
+
+            const summary = merged.map(x => `${x.gift.name} × ${x.qty}`).join('、');
+            if (!confirm(`確認結帳以下商品？\n${summary}\n合計扣除 ${totalCoins} 仙草幣（結帳後會留在選單，可繼續購物、買抽獎券或許願）`)) return;
+
             const nowText = new Date().toLocaleString('zh-TW');
-            currentStudent.points -= totalCost;
-
-            normalized.forEach(item => {
-                const gift = db.gifts.find(g => g.id === item.giftId);
-                if (!gift) return;
-                if (item.isPreorder) {
-                    db.orders.unshift({
-                        id: 'PRE-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-                        type: 'preorder',
-                        studentId: currentStudent.id,
-                        studentName: currentStudent.name,
-                        className: currentStudent.className,
-                        giftName: `[預售] ${gift.name}`,
-                        qty: item.qty,
-                        coins: item.points * item.qty,
-                        status: '排隊中',
-                        createdAt: nowText
-                    });
-                } else {
-                    gift.stock = Math.max(0, (Number(gift.stock) || 0) - item.qty);
-                    db.orders.unshift({
-                        id: 'ORD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-                        type: 'spot',
-                        studentId: currentStudent.id,
-                        studentName: currentStudent.name,
-                        className: currentStudent.className,
-                        giftName: gift.name,
-                        qty: item.qty,
-                        coins: item.points * item.qty,
-                        status: '待領取',
-                        createdAt: nowText
-                    });
-                }
+            merged.forEach(({ gift, qty }, idx) => {
+                gift.stock -= qty;
+                currentStudent.points -= gift.points * qty;
+                db.orders.unshift({
+                    id: 'O' + Date.now() + '_' + idx,
+                    time: nowText,
+                    studentId: currentStudent.id,
+                    studentName: currentStudent.name,
+                    className: currentStudent.className,
+                    giftName: `${gift.name} × ${qty}`,
+                    points: gift.points * qty,
+                    delivered: false
+                });
             });
-
-            saveDB();
             cart = [];
+            saveDB();
             closeCartModal();
             renderStore();
-            if (reSplitNotice) {
-                alert('部分現貨於結帳前已售完，超出的數量已自動轉為 [預售] 排隊登記。');
-            }
-            showToast(`結帳完成！共扣除 ${totalCost} 仙草幣`);
+            showToast(`兌換成功！已扣除 ${totalCoins} 幣，剩餘 ${currentStudent.points} 幣，可繼續逛逛！`);
         }
 
-        function renderStudentPreorders() {
-            const box = document.getElementById('student-preorder-box');
-            const mine = (db.orders || []).filter(o => o.type === 'preorder' && o.studentId === currentStudent.id);
-            if (!mine.length) return box.classList.add('hidden');
-            box.classList.remove('hidden');
-            document.getElementById('student-preorder-list').innerHTML = mine.map(p => `
-                <span class="px-3 py-1.5 rounded-xl bg-white border border-mustard/60 font-bold text-ink">${p.giftName} ×${p.qty}（${p.coins}幣）・${p.status || '排隊中'}</span>
-            `).join('');
-        }
+        function renderStore() {
+            document.getElementById('store-student-name').textContent = currentStudent.name;
+            document.getElementById('store-student-id').textContent = `(${currentStudent.id})`;
+            document.getElementById('store-student-class').textContent = currentStudent.className || '未分班';
+            document.getElementById('store-student-points').textContent = currentStudent.points;
+            document.getElementById('store-student-tickets').textContent = db.lottery.drawn ? '0（已結算）' : `${currentStudent.tickets || 0} 張`;
+            updateCartBadges();
 
-        // Lottery
-        function isLotteryWindowOpen() {
-            const l = db.lottery;
-            if (l.drawn) return { open: false, reason: 'drawn' };
-            const now = Date.now();
-            if (l.startAt) {
-                const s = new Date(l.startAt).getTime();
-                if (!isNaN(s) && now < s) return { open: false, reason: 'not_started' };
-            }
-            if (l.endAt) {
-                const e = new Date(l.endAt).getTime();
-                if (!isNaN(e) && now > e) return { open: false, reason: 'ended' };
-            }
-            return { open: true, reason: 'open' };
-        }
-
-        function renderLotteryStore() {
-            const l = db.lottery;
-            const win = isLotteryWindowOpen();
-            document.getElementById('lottery-cost-label').textContent = l.cost;
-            document.getElementById('lottery-total-sold').textContent = (l.ticketPool || []).length;
-            document.getElementById('lottery-period-label').textContent = `第 ${l.round} 期`;
-            const badge = document.getElementById('lottery-window-badge');
-            if (win.open) {
-                badge.textContent = '購券開放中';
-                badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-light text-sage-dark';
+            const myPreorders = db.orders.filter(o => o.type === 'preorder' && o.studentId === currentStudent.id && !o.delivered);
+            const preBox = document.getElementById('student-preorder-box');
+            if (myPreorders.length) {
+                preBox.classList.remove('hidden');
+                document.getElementById('student-preorder-list').innerHTML = myPreorders.map(o => {
+                    const statusLabel = o.notified ? '貨到可取貨！' : '預售排隊中';
+                    const cls = o.notified ? 'bg-sage text-white border-sage' : 'bg-white text-ink border-mustard';
+                    return `<span class="px-3 py-1.5 rounded-full border font-bold ${cls}">${o.giftName}（${o.points} 幣）· ${statusLabel}</span>`;
+                }).join('');
             } else {
-                badge.textContent = win.reason === 'drawn' ? '已開獎' : '未開放／已截止';
-                badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-ink';
+                preBox.classList.add('hidden');
             }
-            document.getElementById('lottery-buy-controls').classList.toggle('hidden', !win.open);
+
+            document.getElementById('gifts-grid').innerHTML = db.gifts.map(g => {
+                const imgSrc = g.image || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift';
+                const inCart = cart.find(x => x.giftId === g.id)?.qty || 0;
+                const availStock = Math.max(0, g.stock - inCart);
+                const out = g.stock <= 0;
+                const low = currentStudent.points < (getCartTotalCoins() + g.points);
+                const btn = out
+                    ? (currentStudent.points < g.points
+                        ? `<button disabled class="w-full py-2.5 rounded-xl bg-stone-200 text-stone-500 font-bold text-sm">已換完（預售需 ${g.points} 幣）</button>`
+                        : `<button type="button" onclick="registerPreorder('${g.id}')" class="w-full py-2.5 rounded-xl bg-mustard-dark hover:bg-coral text-white font-bold text-sm">已換完・預售登記（扣 ${g.points} 幣）</button>`)
+                    : availStock <= 0
+                        ? `<button disabled class="w-full py-2.5 rounded-xl bg-mustard-light text-mustard-dark font-bold text-sm">已達庫存上限（車內 ${inCart}）</button>`
+                        : low
+                            ? `<button disabled class="w-full py-2.5 rounded-xl bg-stone-100 text-muted font-bold text-sm">仙草幣不足</button>`
+                            : `<button type="button" onclick="addToCart('${g.id}')" class="w-full py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm">加入購物車${inCart ? ` (${inCart})` : ''}</button>`;
+                return `<div class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-sm flex flex-col">
+                    <div onclick="openLightbox('${escapeAttr(imgSrc)}', '${escapeAttr(g.name)}')" title="點擊放大查看" class="w-full h-44 bg-paper p-3 flex items-center justify-center border-b border-stone-100 cursor-zoom-in">
+                        <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(g.name)}" class="max-w-full max-h-full object-contain rounded-xl">
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col">
+                        <div class="flex justify-between gap-2 mb-2">
+                            <h4 class="font-bold text-ink">${g.name}</h4>
+                            <span class="px-2.5 py-0.5 rounded-full bg-mustard-light text-mustard-dark font-black text-xs shrink-0">${g.points} 幣</span>
+                        </div>
+                        <p class="text-xs text-muted mb-4">${out ? '現貨已換完，可預售登記' : `剩餘庫存：${g.stock}`}${inCart ? `（車內 ${inCart}）` : ''}</p>
+                        <div class="mt-auto">${btn}</div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const state = getLotteryWindowState();
+            const badge = document.getElementById('lottery-window-badge');
+            const buyBox = document.getElementById('lottery-buy-controls');
             const closedBanner = document.getElementById('lottery-closed-banner');
-            closedBanner.classList.toggle('hidden', win.open);
-            document.getElementById('lottery-closed-text').textContent = l.closedMessage || '敬請期待';
-            document.getElementById('lottery-closed-sub').textContent = win.reason === 'drawn' ? '本期已開獎，請查看下方開獎結果。' : '目前不在購券時段內。';
+            document.getElementById('lottery-cost-label').textContent = db.lottery.cost;
+            document.getElementById('lottery-total-sold').textContent = db.lottery.drawn ? 0 : db.lottery.ticketPool.length;
+            document.getElementById('lottery-period-label').textContent =
+                `第 ${db.lottery.round} 期｜${db.lottery.startAt ? db.lottery.startAt.replace('T', ' ') : '未設開始'} ～ ${db.lottery.endAt ? db.lottery.endAt.replace('T', ' ') : '未設截止'}`;
 
-            document.getElementById('lottery-prizes-preview').innerHTML = (l.tiers || []).map(t => `
-                <div class="bg-white/90 rounded-2xl border border-stone-200 p-3 text-center">
-                    ${t.image ? `<img src="${escapeAttr(t.image)}" onclick="openLightbox('${escapeAttr(t.image)}', '${escapeAttr(t.name)}')" class="w-full h-20 object-contain rounded-lg mb-1.5 cursor-zoom-in">` : ''}
-                    <p class="text-xs font-black text-coral">${t.name}</p>
-                    <p class="text-xs font-bold text-ink mt-0.5">${t.prize}</p>
-                    <p class="text-[11px] text-muted mt-0.5">名額 ${t.count}</p>
-                </div>
-            `).join('');
+            if (state === 'open' && !db.lottery.drawn) {
+                badge.textContent = '開放兌換中';
+                badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage text-white';
+                buyBox.classList.remove('hidden'); closedBanner.classList.add('hidden');
+            } else {
+                badge.textContent = db.lottery.drawn ? '本期已開獎（已歸零）' : (state === 'before' ? '尚未開放' : '已截止上鎖');
+                badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-600 text-white';
+                buyBox.classList.add('hidden'); closedBanner.classList.remove('hidden');
+                document.getElementById('lottery-closed-text').textContent = db.lottery.drawn ? '本期已開獎，抽獎券已結算歸零' : (db.lottery.closedMessage || '敬請期待');
+                document.getElementById('lottery-closed-sub').textContent = db.lottery.drawn ? '下一期開始前暫停購買抽獎券，請查看下方開獎與領獎狀態。' : '目前鎖定不開放兌換抽獎券，等待統一開獎。';
+            }
 
-            const mine = (l.results || []).filter(r => r.studentId === currentStudent.id);
+            document.getElementById('lottery-prizes-preview').innerHTML = db.lottery.tiers.map(t => {
+                const imgSrc = t.image || 'https://placehold.co/400x240/F4F1DE/3D405B?text=Prize';
+                return `<div class="bg-white/95 rounded-2xl border border-stone-200/80 overflow-hidden text-center">
+                    <div onclick="openLightbox('${escapeAttr(imgSrc)}', '${escapeAttr(t.name + '：' + t.prize)}')" title="點擊放大查看" class="w-full h-28 bg-paper p-2 flex items-center justify-center border-b border-stone-100 cursor-zoom-in">
+                        <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(t.name)}" class="max-w-full max-h-full object-contain rounded-lg">
+                    </div>
+                    <div class="p-2.5">
+                        <p class="text-xs font-black text-ink truncate">${t.name}</p>
+                        <p class="text-[11px] text-muted truncate">${t.prize}</p>
+                        <p class="text-[11px] font-bold text-sage-dark mt-0.5">名額 ${t.count} 份</p>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const myResults = db.lottery.results.filter(r => r.studentId === currentStudent.id);
             const resBox = document.getElementById('student-lottery-results-box');
-            if (!mine.length) return resBox.classList.add('hidden');
-            resBox.classList.remove('hidden');
-            document.getElementById('student-lottery-results').innerHTML = mine.map(r => `
-                <span class="px-3 py-1.5 rounded-xl bg-mustard-light border border-mustard font-bold text-ink">${r.tierName}：${r.prize}</span>
-            `).join('');
+            if (myResults.length) {
+                resBox.classList.remove('hidden');
+                document.getElementById('student-lottery-results').innerHTML = myResults.map(r => {
+                    const linkedOrder = db.orders.find(o => o.id === r.orderId);
+                    const claimed = Boolean(r.claimed || linkedOrder?.delivered);
+                    return `<span class="px-3 py-1 rounded-full border font-bold ${claimed ? 'bg-sage-light border-sage text-sage-dark' : 'bg-mustard-light border-mustard text-ink'}">${r.tierName}：${r.prize}（${claimed ? '已領獎' : '待領獎'}）</span>`;
+                }).join('');
+            } else resBox.classList.add('hidden');
+
+            const visibleWishes = db.wishes.filter(w => w.status !== '已上架');
+            document.getElementById('wish-board').innerHTML = visibleWishes.map(w => {
+                const rejected = isWishRejectedStatus(w.status);
+                const age = getWishAgeInfo(w);
+                return `<div class="p-3.5 rounded-2xl border ${rejected ? 'bg-coral-light/50 border-coral/30' : 'bg-paper border-stone-200'} flex flex-col gap-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-bold text-ink">${w.item}</p>
+                            <p class="text-[11px] text-muted">許願人：${w.studentName}</p>
+                        </div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${rejected ? 'bg-coral text-white' : 'bg-cream text-ink'}">${w.status}</span>
+                    </div>
+                    ${w.targetPoints && !rejected ? `<p class="text-xs font-black text-sage-dark">目標：${w.targetPoints} 幣</p>` : ''}
+                    ${rejected ? `<p class="text-xs font-bold text-coral-dark">公告：${w.rejectReason || '這個願望太難了，暫時無法上架'}</p><p class="text-[11px] text-muted">公告至 ${age.expireDateText || '約 1 個月後'} 清理</p>` : ''}
+                </div>`;
+            }).join('') || '<p class="text-xs text-muted col-span-full text-center py-4">目前沒有待審核或公告中的許願</p>';
         }
 
         function buyLotteryTickets() {
-            if (!currentStudent || !isLotteryWindowOpen().open) return;
+            if (getLotteryWindowState() !== 'open' || db.lottery.drawn) return alert('本期已開獎或不在開放兌換時間內，下一期開始前無法購買');
             const qty = Math.max(1, parseInt(document.getElementById('ticket-buy-qty').value, 10) || 1);
-            const total = qty * db.lottery.cost;
-            if (currentStudent.points < total) return alert('仙草幣不足');
-            if (db.lottery.noticeEnabled && !confirm(`確定花費 ${total} 仙草幣購買 ${qty} 張抽獎券嗎？`)) return;
-            currentStudent.points -= total;
-            currentStudent.tickets = (currentStudent.tickets || 0) + qty;
-            for (let i = 0; i < qty; i++) {
-                db.lottery.ticketPool.push({ studentId: currentStudent.id, studentName: currentStudent.name });
+            const totalCost = qty * db.lottery.cost;
+            if (currentStudent.points < totalCost) return alert(`仙草幣不足（需要 ${totalCost} 幣）`);
+
+            const noticeEnabled = db.lottery.noticeEnabled !== false;
+            const prevSessionQty = sessionTicketBought[currentStudent.id] || 0;
+            if (noticeEnabled && prevSessionQty > 0) {
+                const ok = confirm(`防呆提醒：你剛剛已經購買過 ${prevSessionQty} 張抽獎券囉！\n確定還要再買 ${qty} 張（花費 ${totalCost} 仙草幣）嗎？`);
+                if (!ok) return;
             }
+
+            currentStudent.points -= totalCost;
+            currentStudent.tickets = (currentStudent.tickets || 0) + qty;
+            sessionTicketBought[currentStudent.id] = prevSessionQty + qty;
+            for (let i = 0; i < qty; i++) db.lottery.ticketPool.push(currentStudent.id);
+            db.orders.unshift({ id: 'TKT_' + Date.now(), time: new Date().toLocaleString('zh-TW'), studentId: currentStudent.id, studentName: currentStudent.name, className: currentStudent.className, giftName: `[抽獎券] 第${db.lottery.round}期 × ${qty} 張`, points: totalCost, delivered: false });
             saveDB();
             renderStore();
-            showToast(`已購買 ${qty} 張抽獎券`);
+            if (noticeEnabled) {
+                alert(`本次購買 ${qty} 張抽獎券！\n你目前累積持有 ${currentStudent.tickets} 張（本次登入已買 ${sessionTicketBought[currentStudent.id]} 張）。`);
+            } else {
+                showToast(`成功購買 ${qty} 張抽獎券，目前持有 ${currentStudent.tickets} 張`);
+            }
         }
 
-        // Wishes
+        function executeBatchLotteryDraw(showAlert) {
+            if (!db.lottery.ticketPool.length) {
+                if (showAlert) alert('目前沒有已售出的抽獎券可抽');
+                return;
+            }
+            const remainingPool = [...db.lottery.ticketPool];
+            const wonStudentIds = new Set();
+            const results = [];
+            const nowText = new Date().toLocaleString('zh-TW');
+
+            db.lottery.tiers.forEach(tier => {
+                const n = Math.max(0, parseInt(tier.count, 10) || 0);
+                for (let k = 0; k < n; k++) {
+                    const eligible = remainingPool.filter(id => !wonStudentIds.has(id));
+                    if (!eligible.length) break;
+                    const winnerId = eligible[Math.floor(Math.random() * eligible.length)];
+                    wonStudentIds.add(winnerId);
+                    const stu = db.students.find(s => s.id === winnerId);
+                    if (!stu) continue;
+                    const orderId = 'WIN_' + Date.now() + '_' + results.length;
+                    const rec = {
+                        orderId,
+                        round: db.lottery.round,
+                        studentId: stu.id,
+                        studentName: stu.name,
+                        className: stu.className,
+                        tierName: tier.name,
+                        prize: tier.prize,
+                        claimed: false,
+                        time: nowText
+                    };
+                    results.push(rec);
+                    db.orders.unshift({
+                        id: orderId,
+                        time: nowText,
+                        studentId: stu.id,
+                        studentName: stu.name,
+                        className: stu.className,
+                        giftName: `[中獎] ${tier.name} - ${tier.prize}`,
+                        points: 0,
+                        delivered: false
+                    });
+                }
+            });
+
+            db.lottery.results = results;
+            db.lottery.drawn = true;
+            db.lottery.ticketPool = [];
+            db.students.forEach(s => { s.tickets = 0; });
+            sessionTicketBought = {};
+            saveDB();
+            if (currentStudent) {
+                const updated = db.students.find(s => s.id === currentStudent.id);
+                if (updated) currentStudent = updated;
+                if (!document.getElementById('view-store').classList.contains('hidden')) renderStore();
+            }
+            if (currentRole === 'admin') renderAdminAll();
+            if (showAlert) alert(`批次開獎完成！共抽出 ${results.length} 份獎項，抽獎券已自動歸零並鎖定購券。`);
+        }
+
+        function autoAllocateLottery() {
+            const tot = parseInt(document.getElementById('l-participants-input').value, 10);
+            if (isNaN(tot) || tot < 5) return alert('請輸入至少 5 人');
+            const tiers = db.lottery.tiers;
+            if (!tiers.length) return;
+            const ratios = [0.05, 0.1, 0.2, 0.35];
+            let assigned = 0;
+            tiers.forEach((t, i) => {
+                if (i < tiers.length - 1) {
+                    const r = ratios[i] ?? 0.1;
+                    t.count = Math.max(1, Math.round(tot * r));
+                    assigned += t.count;
+                } else {
+                    t.count = Math.max(0, tot - assigned);
+                }
+            });
+            saveDB(); renderAdminAll();
+            alert(`已依 ${tot} 人自動配定各獎項名額`);
+        }
+
+        function startNewLotteryRound() {
+            if (!confirm('確定開啟下一期？這會清空本期已售抽獎券與開獎名單，並重新開放購券。')) return;
+            db.lottery.round += 1;
+            db.lottery.ticketPool = [];
+            db.lottery.results = [];
+            db.lottery.drawn = false;
+            sessionTicketBought = {};
+            db.students.forEach(s => s.tickets = 0);
+            saveDB(); renderAdminAll();
+        }
+
         function handleWishSubmit(e) {
             e.preventDefault();
-            const item = document.getElementById('wish-input').value.trim();
-            if (!item || !currentStudent) return;
-            db.wishes.unshift({ id: 'W-' + Date.now(), studentName: currentStudent.name, item, status: '審核中', targetPoints: 100, rejectReason: '', rejectedAt: null });
-            document.getElementById('wish-input').value = '';
-            saveDB();
-            renderWishBoard();
-            showToast('已送出許願');
-        }
-        function renderWishBoard() {
-            const visible = (db.wishes || []).filter(w => w.status !== '已上架');
-            document.getElementById('wish-board').innerHTML = visible.map(w => {
-                const age = isWishRejectedStatus(w.status) ? getWishAgeInfo(w) : null;
-                return `
-                    <div class="p-3.5 rounded-2xl bg-paper border border-stone-200 flex items-center justify-between gap-2 text-xs">
-                        <div>
-                            <p class="font-black text-ink">${w.item}</p>
-                            <p class="text-muted">許願人：${w.studentName}</p>
-                            ${age && age.expireDateText ? `<p class="text-[11px] text-coral mt-0.5">公告至 ${age.expireDateText}</p>` : ''}
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full font-bold bg-mustard-light text-mustard-dark whitespace-nowrap">${w.status}</span>
-                    </div>
-                `;
-            }).join('') || '<p class="text-xs text-muted">目前沒有待審核許願</p>';
+            const inp = document.getElementById('wish-input');
+            const item = inp.value.trim();
+            if (!item) return;
+            db.wishes.unshift({ id: 'W' + Date.now(), studentName: currentStudent.name, item, status: '審核中', targetPoints: null, rejectReason: '', rejectedAt: null });
+            saveDB(); inp.value = ''; renderStore(); showToast('許願已送出！');
         }
 
-        // Staff Login & Admin
-        function openStaffModal() {
-            document.getElementById('staff-pwd-input').value = '';
-            document.getElementById('staff-pwd-err').classList.add('hidden');
-            const m = document.getElementById('modal-staff-login');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function closeStaffModal() {
-            const m = document.getElementById('modal-staff-login');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-        function selectStaffRole(role) {
-            selectedStaffRole = role;
-            document.getElementById('staff-role-teacher').className = role === 'teacher'
-                ? 'py-2.5 rounded-xl text-xs font-bold border border-sage bg-sage text-white'
-                : 'py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink';
-            document.getElementById('staff-role-admin').className = role === 'admin'
-                ? 'py-2.5 rounded-xl text-xs font-bold border border-ink bg-ink text-white'
-                : 'py-2.5 rounded-xl text-xs font-bold border border-stone-200 bg-paper text-ink';
-        }
-        function verifyStaffLogin() {
-            const pwd = document.getElementById('staff-pwd-input').value.trim();
-            if (selectedStaffRole === 'admin') {
-                if (pwd !== String(db.adminPin)) return document.getElementById('staff-pwd-err').classList.remove('hidden');
-                currentRole = 'admin';
-                currentTeacher = null;
-            } else {
-                const t = db.teachers.find(x => String(x.pin) === pwd);
-                if (!t) return document.getElementById('staff-pwd-err').classList.remove('hidden');
-                currentRole = 'teacher';
-                currentTeacher = t;
+        function updateWish(id) {
+            const idx = db.wishes.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const w = db.wishes[idx];
+            const status = document.getElementById(`w-status-${id}`).value;
+            const ptsRaw = parseInt(document.getElementById(`w-pts-${id}`).value, 10);
+            const targetPoints = isNaN(ptsRaw) ? 100 : Math.max(1, ptsRaw);
+            const reason = (document.getElementById(`w-reason-${id}`)?.value || '').trim();
+
+            if (status === '已上架') {
+                const exists = db.gifts.some(g => g.name === w.item);
+                if (!exists) {
+                    db.gifts.push({
+                        id: 'G_WISH_' + Date.now(),
+                        name: w.item,
+                        points: targetPoints,
+                        stock: 5,
+                        image: 'https://placehold.co/400x260/E9EFE6/588157?text=Wish+Gift'
+                    });
+                }
+                db.wishes.splice(idx, 1);
+                saveDB();
+                renderAdminAll();
+                alert(`「${w.item}」已自動轉移到禮物兌換商店（${targetPoints} 幣），並從許願區移除。`);
+                return;
             }
-            closeStaffModal();
-            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', currentRole !== 'admin'));
-            document.getElementById('role-badge').textContent = currentRole === 'admin' ? '校管理者' : `導師・${currentTeacher.className}`;
-            document.getElementById('role-badge').classList.remove('hidden');
-            renderAdmin();
-            switchAdminTab('points');
-            showView('view-admin');
-        }
-        function switchAdminTab(tab) {
-            document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
-            document.getElementById(`tab-${tab}`).classList.remove('hidden');
-            document.querySelectorAll('.admin-tab').forEach(b => {
-                const active = b.dataset.tab === tab;
-                b.className = b.className.replace(/bg-ink text-white|bg-white text-ink/g, '').trim() + (active ? ' bg-ink text-white' : ' bg-white text-ink');
-            });
-        }
-        function renderAdmin() {
-            renderPointsTab();
-            renderTeachersTab();
-            renderStudentsTab();
-            renderGiftsTab();
-            renderLotteryTab();
-            renderWishesTab();
-            renderOrdersTab();
+
+            w.status = status;
+            w.targetPoints = isNaN(ptsRaw) ? null : targetPoints;
+            if (isWishRejectedStatus(status)) {
+                w.rejectReason = reason || '這個願望太難了，暫時無法上架';
+                if (!w.rejectedAt) w.rejectedAt = Date.now();
+            } else {
+                w.rejectReason = '';
+                w.rejectedAt = null;
+            }
+            saveDB();
+            renderAdminAll();
+            showToast('已更新許願審核狀態');
         }
 
-        // Points + Direct Correction + Log Edit
-        function renderPointsTab() {
-            const scoped = currentRole === 'teacher'
-                ? db.students.filter(s => s.className === currentTeacher.className)
-                : db.students;
-            document.getElementById('t-class-scope-pill').textContent = currentRole === 'teacher' ? `僅限 ${currentTeacher.className}` : '全校班級';
-            const sel = document.getElementById('t-student-select');
-            const prev = sel.value;
-            sel.innerHTML = scoped.map(s => `<option value="${escapeAttr(s.id)}">${s.id} ${s.name}（${s.points}幣）</option>`).join('');
-            if (prev && scoped.some(s => s.id === prev)) sel.value = prev;
-            updateCoinPreview();
-            syncDirectPointsSelect();
+        function deleteWish(id, force) {
+            const w = db.wishes.find(x => x.id === id);
+            if (!w) return;
+            const age = getWishAgeInfo(w);
+            if (!force && isWishRejectedStatus(w.status) && !age.expired) {
+                const ok = confirm(`此願望公告尚未滿 1 個月（目前第 ${age.days} 天，預計 ${age.expireDateText} 滿 30 天）。仍要提前刪除嗎？`);
+                if (!ok) return;
+            } else if (!confirm(`確定刪除許願「${w.item}」？`)) {
+                return;
+            }
+            db.wishes = db.wishes.filter(x => x.id !== id);
+            saveDB();
+            renderAdminAll();
+        }
 
-            const logs = (db.pointLogs || []).filter(l => currentRole === 'admin' || l.className === currentTeacher.className);
-            document.getElementById('t-point-logs').innerHTML = logs.slice(0, 30).map(l => `
-                <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2">
-                    <div>
-                        <span class="font-bold text-ink">${l.studentName}</span>
-                        <span class="ml-1 ${l.coins >= 0 ? 'text-sage-dark' : 'text-coral'} font-black">${l.coins >= 0 ? '+' : ''}${l.coins}幣</span>
-                        <span class="text-muted ml-1">(${l.reason})</span>
-                    </div>
-                    <button type="button" onclick="correctPointLog('${escapeAttr(l.id)}')" class="px-2 py-0.5 rounded bg-mustard-light text-mustard-dark font-bold">修正</button>
-                </div>
-            `).join('') || '<p class="text-muted">尚無紀錄</p>';
+        function purgeExpiredRejectedWishes() {
+            const expired = db.wishes.filter(w => isWishRejectedStatus(w.status) && getWishAgeInfo(w).expired);
+            if (!expired.length) return alert('目前沒有公告滿 30 天（約 1 個月）的拒絕願望可清理。');
+            if (!confirm(`確定清理 ${expired.length} 筆公告已滿 1 個月的拒絕願望？`)) return;
+            db.wishes = db.wishes.filter(w => !(isWishRejectedStatus(w.status) && getWishAgeInfo(w).expired));
+            saveDB();
+            renderAdminAll();
+            alert(`已清理 ${expired.length} 筆到期拒絕願望。`);
         }
-        function syncTeacherSelectByBarcode(val) {
-            const code = val.trim().toUpperCase();
-            const sel = document.getElementById('t-student-select');
-            const opt = [...sel.options].find(o => o.value.toUpperCase() === code);
-            if (opt) { sel.value = opt.value; syncDirectPointsSelect(); }
-        }
-        function setPointDelta(d) {
-            document.getElementById('t-points-input').value = d;
-            updateCoinPreview();
-        }
-        function updateCoinPreview() {
-            const pts = parseInt(document.getElementById('t-points-input').value, 10) || 0;
-            const coins = pts * POINT_TO_COIN;
-            document.getElementById('t-coin-preview').textContent = `${coins >= 0 ? '+' : ''}${coins} 仙草幣`;
-        }
+
+        function getScopedStudents() { return (currentRole === 'teacher' && currentTeacher) ? db.students.filter(s => s.className === currentTeacher.className) : db.students; }
         function syncDirectPointsSelect() {
-            const s = db.students.find(x => x.id === document.getElementById('t-student-select').value);
-            if (!s) return;
-            document.getElementById('t-direct-points-input').value = Math.round(s.points / POINT_TO_COIN);
-            updateDirectPointsPreview();
+            const s = getScopedStudents().find(x => x.id === document.getElementById('t-student-select').value);
+            if (s) {
+                const approxPoints = Math.round(s.points / POINT_TO_COIN);
+                document.getElementById('t-direct-points-input').value = approxPoints;
+                updateDirectPointsPreview();
+            }
         }
         function updateDirectPointsPreview() {
             const pts = Math.max(0, parseInt(document.getElementById('t-direct-points-input').value, 10) || 0);
             document.getElementById('t-direct-points-preview').textContent = `＝ ${pts * POINT_TO_COIN} 幣`;
         }
-        function handleTeacherAddPoints() {
-            const s = db.students.find(x => x.id === document.getElementById('t-student-select').value);
-            if (!s) return;
-            const pts = parseInt(document.getElementById('t-points-input').value, 10) || 0;
-            const reason = document.getElementById('t-reason-input').value.trim() || '點數登錄';
-            const coins = pts * POINT_TO_COIN;
-            s.points = Math.max(0, s.points + coins);
-            db.pointLogs.unshift({ id: 'PL-' + Date.now(), studentId: s.id, studentName: s.name, className: s.className, coins, reason, time: new Date().toLocaleTimeString('zh-TW') });
-            saveDB();
-            renderPointsTab();
-            showToast(`已更新 ${s.name} ${coins >= 0 ? '+' : ''}${coins} 幣`);
-        }
-        function handleDirectSetPoints() {
-            const s = db.students.find(x => x.id === document.getElementById('t-student-select').value);
-            if (!s) return;
-            const pts = Math.max(0, parseInt(document.getElementById('t-direct-points-input').value, 10) || 0);
-            const targetCoins = pts * POINT_TO_COIN;
-            const diff = targetCoins - s.points;
-            s.points = targetCoins;
-            db.pointLogs.unshift({ id: 'PL-' + Date.now(), studentId: s.id, studentName: s.name, className: s.className, coins: diff, reason: `直接修正為 ${pts} 點`, time: new Date().toLocaleTimeString('zh-TW') });
-            saveDB();
-            renderPointsTab();
-            showToast(`已修正 ${s.name} 為 ${pts} 點（${targetCoins} 幣）`);
-        }
-        function correctPointLog(logId) {
-            const log = (db.pointLogs || []).find(l => l.id === logId);
-            if (!log) return;
-            const nextCoins = parseInt(prompt(`修改 ${log.studentName} 此筆仙草幣（目前 ${log.coins} 幣）：`, log.coins), 10);
-            if (isNaN(nextCoins)) return;
-            const s = db.students.find(x => x.id === log.studentId);
-            if (s) s.points = Math.max(0, s.points + (nextCoins - log.coins));
-            log.coins = nextCoins;
-            log.reason = `${log.reason}（已修正）`;
-            saveDB();
-            renderPointsTab();
-            showToast('入帳紀錄已修正');
-        }
 
-        // Teachers (with batch checkboxes)
-        function renderTeachersTab() {
-            document.getElementById('admin-teachers-tbody').innerHTML = db.teachers.map(t => `
-                <tr>
-                    <td class="px-3 py-2.5"><input type="checkbox" class="t-check" value="${escapeAttr(t.id)}" ${selectedTeacherIds.has(t.id) ? 'checked' : ''} onchange="toggleTeacherCheck('${escapeAttr(t.id)}', this.checked)"></td>
-                    <td class="px-4 py-2.5 font-bold">${t.name}</td>
-                    <td class="px-4 py-2.5">${t.className}</td>
-                    <td class="px-4 py-2.5 font-mono">${t.pin}</td>
-                    <td class="px-4 py-2.5 text-right"><button type="button" onclick="deleteTeacher('${escapeAttr(t.id)}')" class="text-coral font-bold">刪除</button></td>
-                </tr>
-            `).join('');
-            document.getElementById('selected-teacher-count').textContent = selectedTeacherIds.size;
-        }
-        function toggleTeacherCheck(id, checked) {
-            if (checked) selectedTeacherIds.add(id); else selectedTeacherIds.delete(id);
-            document.getElementById('selected-teacher-count').textContent = selectedTeacherIds.size;
-        }
-        function toggleSelectAllTeachers(checked) {
-            selectedTeacherIds.clear();
-            if (checked) db.teachers.forEach(t => selectedTeacherIds.add(t.id));
-            renderTeachersTab();
-        }
-        function batchUpdateTeachers(mode) {
-            if (!selectedTeacherIds.size) return showToast('請先勾選導師');
-            const valClass = document.getElementById('batch-t-class-input').value.trim();
-            const valPin = document.getElementById('batch-t-pin-input').value.trim();
-            const valPrefix = document.getElementById('batch-t-prefix-input').value.trim();
-            db.teachers.forEach(t => {
-                if (!selectedTeacherIds.has(t.id)) return;
-                if (mode === 'class' && valClass) t.className = valClass;
-                if (mode === 'pin' && valPin) t.pin = valPin;
-                if (mode === 'prefix' && valPrefix) t.pin = valPrefix + t.pin;
-            });
-            saveDB();
-            renderTeachersTab();
-            showToast('導師批次修改完成');
-        }
-        function batchDeleteTeachers() {
-            if (!selectedTeacherIds.size || !confirm(`確定刪除勾選的 ${selectedTeacherIds.size} 位導師？`)) return;
-            db.teachers = db.teachers.filter(t => !selectedTeacherIds.has(t.id));
-            selectedTeacherIds.clear();
-            saveDB();
-            renderTeachersTab();
-        }
-        function handleSaveTeacherAccount(e) {
-            e.preventDefault();
-            db.teachers.push({
-                id: 'T-' + Date.now(),
-                name: document.getElementById('ta-name').value.trim(),
-                className: document.getElementById('ta-class').value.trim(),
-                pin: document.getElementById('ta-pin').value.trim()
-            });
-            e.target.reset();
-            saveDB();
-            renderTeachersTab();
-        }
-        function handleBatchAddTeachers() {
-            const lines = document.getElementById('ta-batch-textarea').value.split('\n').map(l => l.trim()).filter(Boolean);
-            lines.forEach(line => {
-                const [name, className, pin] = line.split(',').map(s => (s || '').trim());
-                if (!name || !className) return;
-                const existing = db.teachers.find(t => t.className === className);
-                if (existing) { existing.name = name; if (pin) existing.pin = pin; }
-                else db.teachers.push({ id: 'T-' + Date.now() + '-' + Math.random().toString(36).slice(2, 4), name, className, pin: pin || '1111' });
-            });
-            document.getElementById('ta-batch-textarea').value = '';
-            saveDB();
-            renderTeachersTab();
-            showToast('批次新增／更新導師完成');
-        }
-        function handleTeacherFileUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                const wb = XLSX.read(ev.target.result, { type: 'binary' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-                document.getElementById('ta-batch-textarea').value = rows.slice(1).map(r => `${r[0] || ''},${r[1] || ''},${r[2] || '1111'}`).join('\n');
-                handleBatchAddTeachers();
-            };
-            reader.readAsBinaryString(file);
-        }
-        function downloadTeacherSampleCSV() {
-            const csv = '導師姓名,負責班級,密碼\n丙班導師,6年丙班,3333\n';
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-            a.download = 'teachers_sample.csv';
-            a.click();
-        }
-        function deleteTeacher(id) {
-            db.teachers = db.teachers.filter(t => t.id !== id);
-            selectedTeacherIds.delete(id);
-            saveDB();
-            renderTeachersTab();
-        }
+        function renderAdminAll() {
+            const scoped = getScopedStudents();
+            document.getElementById('t-class-scope-pill').textContent = currentRole === 'teacher' ? `權限範圍：僅限 ${currentTeacher.className}` : '權限範圍：全校所有班級';
+            const sel = document.getElementById('t-student-select'), prevId = sel.value;
+            sel.innerHTML = scoped.map(s => `<option value="${s.id}">${s.id} - ${s.name} [${s.className || '未分班'}] (${Math.round(s.points/POINT_TO_COIN)}點 / ${s.points}幣)</option>`).join('') || '<option value="">此班級尚無學生</option>';
+            if (scoped.some(s => s.id === prevId)) sel.value = prevId;
+            syncDirectPointsSelect();
 
-        // Students (with batch checkboxes + filter)
-        function renderStudentsTab() {
-            const filterSel = document.getElementById('student-class-filter');
-            const prevFilter = filterSel.value || 'ALL';
-            const classes = ['ALL', ...new Set(db.students.map(s => s.className).filter(Boolean))];
-            filterSel.innerHTML = classes.map(c => `<option value="${escapeAttr(c)}">${c === 'ALL' ? '全部班級' : c}</option>`).join('');
+            const scopedLogs = (currentRole === 'teacher' && currentTeacher) ? db.pointLogs.filter(l => l.className === currentTeacher.className) : db.pointLogs;
+            document.getElementById('t-point-logs').innerHTML = scopedLogs.map((l, idx) => {
+                if (!l.id) l.id = 'LOG_' + idx;
+                return `<div class="flex items-start justify-between gap-2 py-2 border-b border-stone-100"><div><p><b>${l.studentName}</b> (${l.className || ''}) ${l.reason} ${l.rawPoints !== null && l.rawPoints !== undefined ? `(${l.rawPoints}點→${l.delta}幣)` : ''}</p><p class="text-[10px] text-muted">${l.time || ''}${l.updatedAt ? ` · 已於 ${l.updatedAt} 修正` : ''}</p></div><div class="flex items-center gap-2 shrink-0"><span class="font-black ${l.delta >= 0 ? 'text-sage-dark' : 'text-coral'}">${l.delta >= 0 ? '+' : ''}${l.delta}幣</span><button type="button" onclick="editPointLog('${l.id}')" class="px-2 py-0.5 rounded bg-cream hover:bg-mustard-light text-ink font-bold border border-stone-200">修正</button></div></div>`;
+            }).join('') || '<p class="text-muted">尚無紀錄</p>';
+
+            if (currentRole !== 'admin') return;
+
+            const winState = getLotteryWindowState();
+            const pill = document.getElementById('admin-lottery-status-pill');
+            pill.textContent = db.lottery.drawn ? '本期已開獎（已歸零）' : (winState === 'open' ? '開放兌換中' : (winState === 'before' ? '尚未開放' : '已截止上鎖'));
+            pill.className = `px-3 py-1 rounded-full text-xs font-bold ${db.lottery.drawn ? 'bg-sage-light text-sage-dark' : (winState === 'open' ? 'bg-mustard-light text-mustard-dark' : 'bg-coral-light text-coral-dark')}`;
+            document.getElementById('l-start-at').value = db.lottery.startAt || '';
+            document.getElementById('l-end-at').value = db.lottery.endAt || '';
+            document.getElementById('l-cost-input').value = db.lottery.cost;
+            document.getElementById('l-draw-mode').value = db.lottery.drawMode || 'manual';
+            document.getElementById('l-closed-msg').value = db.lottery.closedMessage || '敬請期待';
+            document.getElementById('l-notice-enabled').checked = db.lottery.noticeEnabled !== false;
+
+            const totalPrizeCount = db.lottery.tiers.reduce((sum, t) => sum + (parseInt(t.count, 10) || 0), 0);
+            document.getElementById('lottery-summary-line').textContent = `第 ${db.lottery.round} 期｜券池剩餘：${db.lottery.ticketPool.length} 張｜設定獎項總數：${totalPrizeCount} 份`;
+
+            document.getElementById('admin-lottery-list').innerHTML = db.lottery.tiers.map(t => {
+                const imgSrc = t.image || 'https://placehold.co/120x80/F4F1DE/3D405B?text=Prize';
+                return `<div class="grid grid-cols-12 gap-2 items-center bg-paper p-3 rounded-xl border border-stone-200 text-xs">
+                    <div onclick="openLightbox('${escapeAttr(imgSrc)}', '${escapeAttr(t.name + '：' + t.prize)}')" title="點擊放大查看" class="col-span-2 sm:col-span-1 w-14 h-11 bg-white border rounded-lg p-0.5 flex items-center justify-center cursor-zoom-in">
+                        <img src="${escapeAttr(imgSrc)}" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <input id="lt-name-${t.id}" value="${t.name}" class="col-span-3 sm:col-span-2 px-2 py-1.5 rounded-lg border font-bold bg-white">
+                    <input id="lt-prize-${t.id}" value="${t.prize}" class="col-span-4 sm:col-span-5 px-2 py-1.5 rounded-lg border bg-white">
+                    <input id="lt-count-${t.id}" type="number" min="0" value="${t.count}" class="col-span-2 px-2 py-1.5 rounded-lg border font-black text-center bg-white">
+                    <button type="button" onclick="deleteLotteryTier('${t.id}')" class="col-span-1 text-coral font-bold text-center">刪除</button>
+                </div>`;
+            }).join('');
+
+            document.getElementById('admin-lottery-results').innerHTML = db.lottery.results.map(r => {
+                const linkedOrder = db.orders.find(o => o.id === r.orderId);
+                const claimed = Boolean(r.claimed || linkedOrder?.delivered);
+                return `<div class="p-3 rounded-xl bg-paper border flex items-center justify-between gap-2"><span><b>${r.tierName}</b>：${r.prize}</span><span class="font-bold ${claimed ? 'text-sage-dark' : 'text-coral'}">${r.studentName} (${r.className || ''}) · ${claimed ? '已領獎' : '待領獎'}</span></div>`;
+            }).join('') || '<p class="text-muted">尚未開獎</p>';
+
+            document.getElementById('admin-teachers-tbody').innerHTML = db.teachers.map(t => `<tr class="hover:bg-paper/60"><td class="px-3 py-2.5"><input type="checkbox" class="tch-check" value="${t.id}" ${selectedTeacherIds.has(t.id) ? 'checked' : ''} onchange="toggleTeacherSelect('${t.id}', this.checked)"></td><td class="px-4 py-2.5 font-bold">${t.name}</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-sage-light text-sage-dark font-bold">${t.className}</span></td><td class="px-4 py-2.5 font-mono">${t.pin}</td><td class="px-4 py-2.5 text-right space-x-2"><button type="button" onclick="editTeacherPin('${t.id}')" class="text-sage-dark font-bold">改密碼</button><button type="button" onclick="deleteTeacherAccount('${t.id}')" class="text-coral font-bold">刪除</button></td></tr>`).join('');
+            updateSelectedTeacherCount();
+
+            const classes = ['ALL', ...Array.from(new Set(db.students.map(s => s.className || '未分班')))];
+            const filterSel = document.getElementById('student-class-filter'), prevFilter = filterSel.value || 'ALL';
+            filterSel.innerHTML = classes.map(c => `<option value="${c}">${c === 'ALL' ? '全部班級' : c}</option>`).join('');
             filterSel.value = classes.includes(prevFilter) ? prevFilter : 'ALL';
             renderStudentTable();
-        }
-        function renderStudentTable() {
-            const filter = document.getElementById('student-class-filter').value;
-            const rows = filter === 'ALL' ? db.students : db.students.filter(s => s.className === filter);
-            document.getElementById('t-students-tbody').innerHTML = rows.map(s => `
-                <tr>
-                    <td class="px-3 py-2.5"><input type="checkbox" ${selectedStudentIds.has(s.id) ? 'checked' : ''} onchange="toggleStudentCheck('${escapeAttr(s.id)}', this.checked)"></td>
-                    <td class="px-4 py-2.5 font-bold">${s.id}</td>
-                    <td class="px-4 py-2.5">${s.name}</td>
-                    <td class="px-4 py-2.5">${s.className}</td>
-                    <td class="px-4 py-2.5 font-mono">${s.pin}</td>
-                    <td class="px-4 py-2.5 font-black text-sage-dark">${s.points}</td>
-                    <td class="px-4 py-2.5 text-right"><button type="button" onclick="deleteStudent('${escapeAttr(s.id)}')" class="text-coral font-bold">刪除</button></td>
-                </tr>
-            `).join('');
-            document.getElementById('selected-student-count').textContent = selectedStudentIds.size;
-        }
-        function toggleStudentCheck(id, checked) {
-            if (checked) selectedStudentIds.add(id); else selectedStudentIds.delete(id);
-            document.getElementById('selected-student-count').textContent = selectedStudentIds.size;
-        }
-        function toggleSelectAllStudents(checked) {
-            selectedStudentIds.clear();
-            if (checked) db.students.forEach(s => selectedStudentIds.add(s.id));
-            renderStudentTable();
-        }
-        function batchUpdateStudents(mode) {
-            if (!selectedStudentIds.size) return showToast('請先勾選學生');
-            const vClass = document.getElementById('batch-class-input').value.trim();
-            const vPin = document.getElementById('batch-pin-input').value.trim();
-            const vCoins = parseInt(document.getElementById('batch-coin-input').value, 10);
-            db.students.forEach(s => {
-                if (!selectedStudentIds.has(s.id)) return;
-                if (mode === 'class' && vClass) s.className = vClass;
-                if (mode === 'pin' && vPin) s.pin = vPin;
-                if (mode === 'coins' && !isNaN(vCoins)) s.points = Math.max(0, s.points + vCoins);
-            });
-            saveDB();
-            renderStudentsTab();
-            showToast('學生批次修改完成');
-        }
-        function batchDeleteStudents() {
-            if (!selectedStudentIds.size || !confirm(`確定刪除勾選的 ${selectedStudentIds.size} 位學生？`)) return;
-            db.students = db.students.filter(s => !selectedStudentIds.has(s.id));
-            selectedStudentIds.clear();
-            saveDB();
-            renderStudentsTab();
-        }
-        function handleManualAddStudent(e) {
-            e.preventDefault();
-            const id = document.getElementById('m-id').value.trim().toUpperCase();
-            if (db.students.some(s => s.id === id)) return alert('條碼重複');
-            db.students.push({
-                id,
-                name: document.getElementById('m-name').value.trim(),
-                className: document.getElementById('m-class').value.trim(),
-                pin: document.getElementById('m-pin').value.trim(),
-                points: parseInt(document.getElementById('m-points').value, 10) || 0,
-                tickets: 0
-            });
-            e.target.reset();
-            saveDB();
-            renderStudentsTab();
-        }
-        function deleteStudent(id) {
-            db.students = db.students.filter(s => s.id !== id);
-            selectedStudentIds.delete(id);
-            saveDB();
-            renderStudentsTab();
-        }
-        function handleStudentFileUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'merge';
-            const reader = new FileReader();
-            reader.onload = ev => {
-                const wb = XLSX.read(ev.target.result, { type: 'binary' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-                const imported = rows.slice(1).filter(r => r[0] && r[1]).map(r => ({
-                    id: String(r[0]).trim().toUpperCase(),
-                    name: String(r[1]).trim(),
-                    pin: String(r[2] || '1234'),
-                    points: Number(r[3]) || 0,
-                    className: String(r[4] || '6年甲班'),
-                    tickets: 0
-                }));
-                if (mode === 'replace') db.students = imported;
-                else imported.forEach(rec => {
-                    const ex = db.students.find(s => s.id === rec.id);
-                    if (ex) Object.assign(ex, rec); else db.students.push(rec);
-                });
-                saveDB();
-                renderStudentsTab();
-                showToast(`已匯入 ${imported.length} 筆學生資料`);
-            };
-            reader.readAsBinaryString(file);
-        }
-        function downloadSampleCSV() {
-            const csv = '條碼,姓名,密碼,仙草幣,班級\nS09,張小美,1234,150,6年甲班\n';
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-            a.download = 'students_sample.csv';
-            a.click();
-        }
 
-        // Gifts
-        function handleGiftImageUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                tempGiftImageData = ev.target.result;
-                const img = document.getElementById('g-image-preview');
-                img.src = tempGiftImageData;
-                img.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        }
-        function resetGiftForm() {
-            document.getElementById('g-edit-id').value = '';
-            document.getElementById('g-name').value = '';
-            document.getElementById('g-price').value = '50';
-            document.getElementById('g-stock').value = '10';
-            tempGiftImageData = '';
-            document.getElementById('g-image-preview').classList.add('hidden');
-            document.getElementById('g-cancel-btn').classList.add('hidden');
-            document.getElementById('g-submit-btn').textContent = '＋ 新增獎品';
-        }
-        function handleSaveGift(e) {
-            e.preventDefault();
-            const editId = document.getElementById('g-edit-id').value;
-            const name = document.getElementById('g-name').value.trim();
-            const points = Number(document.getElementById('g-price').value) || 1;
-            const stock = Number(document.getElementById('g-stock').value) || 0;
-            if (editId) {
-                const g = db.gifts.find(x => x.id === editId);
-                if (g) { g.name = name; g.points = points; g.stock = stock; if (tempGiftImageData) g.image = tempGiftImageData; }
-            } else {
-                db.gifts.push({ id: 'G-' + Date.now(), name, points, stock, image: tempGiftImageData || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift' });
-            }
-            resetGiftForm();
-            saveDB();
-            renderGiftsTab();
-            showToast('獎品已儲存');
-        }
-        function editGift(id) {
-            const g = db.gifts.find(x => x.id === id);
-            if (!g) return;
-            document.getElementById('g-edit-id').value = g.id;
-            document.getElementById('g-name').value = g.name;
-            document.getElementById('g-price').value = g.points;
-            document.getElementById('g-stock').value = g.stock;
-            document.getElementById('g-cancel-btn').classList.remove('hidden');
-            document.getElementById('g-submit-btn').textContent = '儲存修改';
-        }
-        function renderGiftsTab() {
-            document.getElementById('admin-gifts-list').innerHTML = db.gifts.map(g => `
-                <div class="p-3.5 rounded-2xl bg-paper border border-stone-200 space-y-2 text-xs">
-                    <img src="${escapeAttr(g.image)}" onclick="openLightbox('${escapeAttr(g.image)}', '${escapeAttr(g.name)}')" class="w-full h-24 object-contain rounded-xl bg-white cursor-zoom-in">
-                    <div class="font-black text-ink">${g.name}（${g.points}幣・庫存 ${g.stock}）</div>
-                    <button type="button" onclick="editGift('${escapeAttr(g.id)}')" class="px-3 py-1 rounded-lg bg-ink text-white font-bold">編輯</button>
+            document.getElementById('admin-gifts-list').innerHTML = db.gifts.map(g => {
+                const imgSrc = g.image || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift';
+                const preCount = db.orders.filter(o => o.type === 'preorder' && !o.delivered && (o.giftId === g.id || o.giftName.includes(g.name))).length;
+                return `<div class="bg-paper rounded-2xl border border-stone-200 p-3 flex flex-col gap-2">
+                    <div onclick="openLightbox('${escapeAttr(imgSrc)}', '${escapeAttr(g.name)}')" title="點擊放大查看" class="w-full h-32 bg-white rounded-xl p-2 flex items-center justify-center border border-stone-100 cursor-zoom-in">
+                        <img src="${escapeAttr(imgSrc)}" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <div class="flex justify-between"><div><p class="font-bold text-sm">${g.name}</p><p class="text-xs text-muted">${g.points} 幣｜庫存 ${g.stock}${preCount ? `｜<span class="text-coral font-bold">預售排隊 ${preCount}</span>` : ''}</p></div><div class="flex gap-2 text-xs font-bold"><button type="button" onclick="editGift('${g.id}')" class="text-sage-dark">編輯</button><button type="button" onclick="deleteGift('${g.id}')" class="text-coral">刪除</button></div></div>
+                </div>`;
+            }).join('');
+
+            const visibleAdminWishes = db.wishes.filter(w => w.status !== '已上架');
+            document.getElementById('t-wishes-list').innerHTML = visibleAdminWishes.map(w => {
+                const rejected = isWishRejectedStatus(w.status);
+                const age = getWishAgeInfo(w);
+                return `<div class="p-4 rounded-2xl bg-paper border border-stone-200 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-sm text-ink">${w.item} <span class="text-xs font-normal text-muted">（許願人：${w.studentName}）</span></p>
+                            ${rejected ? `<p class="text-[11px] font-bold text-coral-dark mt-0.5">已公告 ${age.days} 天（${age.expired ? '已滿 1 個月，可刪除' : `預計 ${age.expireDateText} 滿 30 天`}）</p>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="w-status-${w.id}" class="px-2.5 py-1.5 rounded-lg border font-bold bg-white">
+                                <option value="審核中" ${w.status==='審核中'?'selected':''}>審核中</option>
+                                <option value="準備上架" ${w.status==='準備上架'?'selected':''}>準備上架</option>
+                                <option value="已上架">已上架（自動移至商店）</option>
+                                <option value="這願望太難了" ${rejected?'selected':''}>這願望太難了</option>
+                            </select>
+                            <input id="w-pts-${w.id}" type="number" min="1" value="${w.targetPoints||100}" placeholder="幣" class="w-20 px-2 py-1.5 rounded-lg border bg-white font-bold">
+                            <button type="button" onclick="updateWish('${w.id}')" class="px-3 py-1.5 rounded-lg bg-sage text-white font-bold">儲存</button>
+                            <button type="button" onclick="deleteWish('${w.id}', false)" class="px-3 py-1.5 rounded-lg ${age.expired ? 'bg-coral text-white' : 'bg-stone-200 text-ink'} font-bold">${age.expired ? '到期刪除' : '刪除'}</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-muted font-bold shrink-0">無法上架回應：</span>
+                        <input id="w-reason-${w.id}" type="text" value="${escapeAttr(w.rejectReason || '')}" placeholder="例如：這個願望太難了，暫時無法上架" class="flex-1 px-3 py-1.5 rounded-lg border bg-white">
+                    </div>
+                </div>`;
+            }).join('') || '<p class="text-xs text-muted">目前沒有待審核或公告中的許願</p>';
+
+            const preorders = db.orders.filter(o => o.type === 'preorder');
+            document.getElementById('t-preorders-list').innerHTML = preorders.map(o => `<div class="p-3.5 rounded-2xl bg-mustard-light/40 border border-mustard/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div>
+                    <p class="font-bold text-ink">${o.studentName} [${o.className || ''}] ${o.giftName}（已扣 ${o.points} 幣）</p>
+                    <p class="text-muted">${o.time} · ${o.delivered ? '已領獎' : (o.notified ? '已通知貨到可取貨' : '等待補貨通知')}</p>
                 </div>
-            `).join('');
+                <div class="flex items-center gap-2">
+                    ${!o.delivered && !o.notified ? `<button type="button" onclick="notifyPreorderArrival('${o.id}')" class="px-3 py-1.5 rounded-lg bg-mustard-dark text-white font-bold">貨到通知取貨</button>` : ''}
+                    <button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領獎':'標記已領獎'}</button>
+                </div>
+            </div>`).join('') || '<p class="text-xs text-muted">目前沒有預售登記</p>';
+
+            document.getElementById('t-orders-list').innerHTML = db.orders.map(o => `<div class="p-3.5 rounded-2xl bg-paper border flex items-center justify-between gap-3 text-xs"><div><p class="font-bold">${o.studentName} [${o.className || ''}] ${o.giftName} (-${o.points} 幣)</p><p class="text-muted">${o.time}</p></div><button type="button" onclick="toggleOrderDelivered('${o.id}')" class="px-3 py-1.5 rounded-lg font-bold ${o.delivered?'bg-sage-light text-sage-dark':'bg-coral text-white'}">${o.delivered?'已領獎':'標記已領獎'}</button></div>`).join('') || '<p class="text-xs text-muted">尚無紀錄</p>';
         }
 
-        // Lottery Admin
-        function handleLotteryPhotoUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                tempLotteryPhotoData = ev.target.result;
-                const img = document.getElementById('lt-new-photo-preview');
-                img.src = tempLotteryPhotoData;
-                img.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        }
-        function handleAddLotteryTier(e) {
-            e.preventDefault();
-            db.lottery.tiers.push({
-                id: 'L-' + Date.now(),
-                name: document.getElementById('lt-new-name').value.trim(),
-                prize: document.getElementById('lt-new-prize').value.trim(),
-                count: Math.max(0, Number(document.getElementById('lt-new-count').value) || 0),
-                image: tempLotteryPhotoData || ''
-            });
-            e.target.reset();
-            tempLotteryPhotoData = '';
-            document.getElementById('lt-new-photo-preview').classList.add('hidden');
-            saveDB();
-            renderLotteryTab();
-        }
         function saveLotterySchedule() {
             db.lottery.startAt = document.getElementById('l-start-at').value;
             db.lottery.endAt = document.getElementById('l-end-at').value;
-            db.lottery.cost = Math.max(1, Number(document.getElementById('l-cost-input').value) || 20);
+            db.lottery.cost = Math.max(1, parseInt(document.getElementById('l-cost-input').value, 10) || 20);
             db.lottery.drawMode = document.getElementById('l-draw-mode').value;
             db.lottery.closedMessage = document.getElementById('l-closed-msg').value.trim() || '敬請期待';
             db.lottery.noticeEnabled = document.getElementById('l-notice-enabled').checked;
-            saveDB();
-            showToast('抽獎時間與設定已儲存');
+            saveDB(); checkAutoLotteryIfDue(); renderAdminAll(); alert('已儲存抽獎時間、模式與通知開關設定');
         }
-        function autoAllocateLottery() {
-            const total = Math.max(5, Number(document.getElementById('l-participants-input').value) || 30);
-            const tiers = db.lottery.tiers || [];
-            if (!tiers.length) return;
-            const ratios = [0.05, 0.1, 0.2, 0.35];
-            tiers.forEach((t, i) => {
-                t.count = Math.max(1, Math.round(total * (ratios[i] || 0.1)));
-            });
-            saveDB();
-            renderLotteryTab();
-            showToast('已依參加人數自動配定名額');
+        function handleLotteryPhotoUpload(e) {
+            const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+            r.onload = evt => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); const s = Math.min(1, 400 / img.width); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); tempLotteryPhotoData = c.toDataURL('image/jpeg', 0.72); const p = document.getElementById('lt-new-photo-preview'); p.src = tempLotteryPhotoData; p.classList.remove('hidden'); }; img.src = evt.target.result; };
+            r.readAsDataURL(f);
         }
+        function handleAddLotteryTier(e) {
+            e.preventDefault();
+            const name = document.getElementById('lt-new-name').value.trim(), prize = document.getElementById('lt-new-prize').value.trim(), count = Math.max(0, parseInt(document.getElementById('lt-new-count').value, 10) || 0);
+            if (!name || !prize) return;
+            db.lottery.tiers.push({ id: 'L' + Date.now(), name, prize, count, image: tempLotteryPhotoData || 'https://placehold.co/400x240/F4F1DE/3D405B?text=Prize' });
+            tempLotteryPhotoData = ''; document.getElementById('lt-new-photo').value = ''; document.getElementById('lt-new-photo-preview').classList.add('hidden');
+            e.target.reset(); document.getElementById('lt-new-count').value = 1;
+            saveDB(); renderAdminAll();
+        }
+        function deleteLotteryTier(id) { if (!confirm('確定刪除此抽獎項目？')) return; db.lottery.tiers = db.lottery.tiers.filter(t => t.id !== id); saveDB(); renderAdminAll(); }
         function saveLotteryTiers() {
-            db.lottery.tiers.forEach((t, idx) => {
-                const inp = document.getElementById(`lt-count-${idx}`);
-                if (inp) t.count = Math.max(0, Number(inp.value) || 0);
+            db.lottery.tiers.forEach(t => {
+                t.name = document.getElementById(`lt-name-${t.id}`).value.trim() || t.name;
+                t.prize = document.getElementById(`lt-prize-${t.id}`).value.trim() || t.prize;
+                t.count = Math.max(0, parseInt(document.getElementById(`lt-count-${t.id}`).value, 10) || 0);
+            });
+            saveDB(); renderAdminAll(); alert('已儲存抽獎項目與數量');
+        }
+
+        function handleTeacherAddPoints() { const id = document.getElementById('t-student-select').value, raw = parseInt(document.getElementById('t-points-input').value, 10), reason = document.getElementById('t-reason-input').value.trim() || '導師登錄'; const s = getScopedStudents().find(x => x.id === id); if (!s || isNaN(raw)) return; const delta = raw * POINT_TO_COIN; s.points = Math.max(0, s.points + delta); db.pointLogs.unshift({ id: 'LOG_' + Date.now(), studentId: s.id, studentName: s.name, className: s.className, rawPoints: raw, delta, reason, time: new Date().toLocaleTimeString('zh-TW') }); saveDB(); const msg = document.getElementById('t-points-msg'); msg.textContent = `已為 ${s.name} 登錄 ${raw} 點（${delta>=0?'+':''}${delta} 幣），餘額 ${s.points} 幣`; msg.classList.remove('hidden'); renderAdminAll(); }
+        function handleDirectSetPoints() {
+            const id = document.getElementById('t-student-select').value, s = getScopedStudents().find(x => x.id === id);
+            const targetPoints = parseInt(document.getElementById('t-direct-points-input').value, 10);
+            if (!s || isNaN(targetPoints) || targetPoints < 0) return alert('請輸入有效的點數總額（0 以上）');
+            const prevCoins = s.points;
+            const targetCoins = targetPoints * POINT_TO_COIN;
+            const delta = targetCoins - prevCoins;
+            s.points = targetCoins;
+            db.pointLogs.unshift({
+                id: 'LOG_' + Date.now(),
+                studentId: s.id,
+                studentName: s.name,
+                className: s.className,
+                rawPoints: targetPoints,
+                delta,
+                reason: `修正點數為 ${targetPoints} 點（重算 ${targetCoins} 幣）`,
+                time: new Date().toLocaleTimeString('zh-TW')
             });
             saveDB();
-            renderLotteryTab();
-            showToast('已儲存抽獎項目數量');
+            const msg = document.getElementById('t-points-msg');
+            msg.textContent = `已修正 ${s.name} 點數為 ${targetPoints} 點，自動重算仙草幣：${prevCoins} 幣 → ${targetCoins} 幣`;
+            msg.classList.remove('hidden');
+            renderAdminAll();
         }
-        function renderLotteryTab() {
-            const l = db.lottery;
-            document.getElementById('l-start-at').value = l.startAt || '';
-            document.getElementById('l-end-at').value = l.endAt || '';
-            document.getElementById('l-cost-input').value = l.cost || 20;
-            document.getElementById('l-draw-mode').value = l.drawMode || 'manual';
-            document.getElementById('l-closed-msg').value = l.closedMessage || '敬請期待';
-            document.getElementById('l-notice-enabled').checked = l.noticeEnabled !== false;
-            const pill = document.getElementById('admin-lottery-status-pill');
-            pill.textContent = l.drawn ? `第 ${l.round} 期已開獎` : `第 ${l.round} 期進行中（已售 ${(l.ticketPool || []).length} 張）`;
-            pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-mustard-light text-mustard-dark';
-
-            document.getElementById('admin-lottery-list').innerHTML = l.tiers.map((t, idx) => `
-                <div class="p-3 rounded-xl bg-paper border border-stone-200 flex items-center justify-between gap-2 text-xs">
-                    <span><b>${t.name}</b>：${t.prize}</span>
-                    <input id="lt-count-${idx}" type="number" min="0" value="${t.count}" class="w-20 text-center px-2 py-1 rounded-lg border border-stone-200 bg-white font-black">
-                </div>
-            `).join('');
-            document.getElementById('lottery-summary-line').textContent = `獎項總名額：${l.tiers.reduce((s, t) => s + (Number(t.count) || 0), 0)} 份`;
-            document.getElementById('admin-lottery-results').innerHTML = (l.results || []).map(r => `
-                <div class="p-2.5 rounded-xl bg-mustard-light border border-mustard font-bold">${r.studentName}（${r.studentId}）中 ${r.tierName}：${r.prize}</div>
-            `).join('');
-        }
-        function executeBatchLotteryDraw(force = false) {
-            const pool = [...(db.lottery.ticketPool || [])];
-            if (!pool.length) return alert('本期尚無已售抽獎券');
-            if (db.lottery.drawn && !force) return;
-            for (let i = pool.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [pool[i], pool[j]] = [pool[j], pool[i]];
-            }
-            const winners = new Set();
-            const results = [];
-            for (const tier of db.lottery.tiers) {
-                let left = Number(tier.count) || 0;
-                for (let i = 0; i < pool.length && left > 0; i++) {
-                    const ticket = pool[i];
-                    if (winners.has(ticket.studentId)) continue;
-                    winners.add(ticket.studentId);
-                    results.push({ studentId: ticket.studentId, studentName: ticket.studentName, tierName: tier.name, prize: tier.prize });
-                    left--;
-                }
-            }
-            db.lottery.results = results;
-            db.lottery.drawn = true;
-            saveDB();
-            renderLotteryTab();
-            showToast(`已抽出 ${results.length} 位中獎同學`);
-        }
-        function startNewLotteryRound() {
-            db.lottery.round += 1;
-            db.lottery.drawn = false;
-            db.lottery.ticketPool = [];
-            db.lottery.results = [];
-            db.students.forEach(s => s.tickets = 0);
-            saveDB();
-            renderLotteryTab();
-            showToast(`已開啟第 ${db.lottery.round} 期`);
+        function editPointLog(logId) {
+            const log = db.pointLogs.find(l => l.id === logId); if (!log) return;
+            const s = db.students.find(x => x.id === log.studentId); if (!s) return;
+            if (currentRole === 'teacher' && currentTeacher && s.className !== currentTeacher.className) return alert('無權修改其他班級紀錄');
+            const currentPts = log.rawPoints !== null && log.rawPoints !== undefined ? log.rawPoints : Math.round(log.delta / POINT_TO_COIN);
+            const inputPts = prompt(`修正 ${log.studentName} 此筆「點數變動值」（目前 ${currentPts} 點，系統將自動 ×5 換算仙草幣）：`, currentPts);
+            if (inputPts === null) return;
+            const nextPts = parseInt(inputPts, 10); if (isNaN(nextPts)) return;
+            const nextReason = prompt('修正備註：', log.reason || ''); if (nextReason === null) return;
+            const nextDelta = nextPts * POINT_TO_COIN;
+            s.points = Math.max(0, s.points + (nextDelta - log.delta));
+            log.rawPoints = nextPts;
+            log.delta = nextDelta;
+            log.reason = nextReason.trim() || log.reason;
+            log.updatedAt = new Date().toLocaleTimeString('zh-TW');
+            saveDB(); renderAdminAll();
         }
 
-        // Wishes Admin
-        function renderWishesTab() {
-            document.getElementById('t-wishes-list').innerHTML = db.wishes.map(w => {
-                const age = isWishRejectedStatus(w.status) ? getWishAgeInfo(w) : null;
-                return `
-                    <div class="p-3 rounded-xl bg-paper border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <b>${w.item}</b>（${w.studentName}）・狀態：${w.status}
-                            ${age ? `<span class="text-coral ml-2">已公告 ${age.days} 天${age.expired ? '（已滿 30 天）' : ''}</span>` : ''}
-                        </div>
-                        <div class="flex gap-1.5">
-                            <button type="button" onclick="setWishStatus('${escapeAttr(w.id)}', '準備上架')" class="px-2.5 py-1 rounded-lg bg-mustard-light text-mustard-dark font-bold">準備上架</button>
-                            <button type="button" onclick="setWishStatus('${escapeAttr(w.id)}', '已上架')" class="px-2.5 py-1 rounded-lg bg-sage text-white font-bold">上架轉商品</button>
-                            <button type="button" onclick="setWishStatus('${escapeAttr(w.id)}', '這願望太難了')" class="px-2.5 py-1 rounded-lg bg-coral-light text-coral-dark font-bold">拒絕公告</button>
-                        </div>
-                    </div>
-                `;
-            }).join('') || '<p class="text-muted">目前沒有許願紀錄</p>';
-        }
-        function setWishStatus(id, status) {
-            const w = db.wishes.find(x => x.id === id);
-            if (!w) return;
-            w.status = status;
-            if (status === '這願望太難了') w.rejectedAt = new Date().toISOString();
-            saveDB();
-            renderWishesTab();
-            renderGiftsTab();
-        }
-        function purgeExpiredRejectedWishes() {
-            const cutoff = Date.now() - WISH_NOTICE_DAYS * 24 * 60 * 60 * 1000;
-            db.wishes = db.wishes.filter(w => !(isWishRejectedStatus(w.status) && w.rejectedAt && new Date(w.rejectedAt).getTime() <= cutoff));
-            saveDB();
-            renderWishesTab();
-            showToast('已清理滿 1 個月的拒絕願望');
-        }
-
-        // Orders & Preorders Admin
-        function renderOrdersTab() {
-            const preorders = db.orders.filter(o => o.type === 'preorder');
-            const spots = db.orders.filter(o => o.type !== 'preorder');
-
-            document.getElementById('t-preorders-list').innerHTML = preorders.map(p => `
-                <div class="p-3 rounded-xl bg-paper border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-                    <span><b>${p.studentName}（${p.studentId}）</b> ${p.giftName} ×${p.qty}（${p.coins}幣）・${p.status || '排隊中'}</span>
-                    <div class="flex gap-1.5">
-                        <button type="button" onclick="setOrderStatus('${escapeAttr(p.id)}', '已到貨通知')" class="px-2.5 py-1 rounded-lg bg-sage-light text-sage-dark font-bold">貨到通知取貨</button>
-                        <button type="button" onclick="setOrderStatus('${escapeAttr(p.id)}', '已領獎')" class="px-2.5 py-1 rounded-lg bg-ink text-white font-bold">標記已領獎</button>
-                    </div>
-                </div>
-            `).join('') || '<p class="text-muted">無預售紀錄</p>';
-
-            document.getElementById('t-orders-list').innerHTML = spots.map(o => `
-                <div class="p-3 rounded-xl bg-paper border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-                    <span><b>${o.studentName}（${o.studentId}）</b> 兌換 ${o.giftName} ×${o.qty}（${o.coins}幣）・${o.status || '待領取'}</span>
-                    <div class="flex items-center gap-2">
-                        <span class="text-muted">${o.createdAt}</span>
-                        <button type="button" onclick="setOrderStatus('${escapeAttr(o.id)}', '已領獎')" class="px-2.5 py-1 rounded-lg bg-sage text-white font-bold">已領取</button>
-                    </div>
-                </div>
-            `).join('') || '<p class="text-muted">無兌換紀錄</p>';
-        }
-        function setOrderStatus(id, status) {
+        function toggleTeacherSelect(id, c) { if (c) selectedTeacherIds.add(id); else selectedTeacherIds.delete(id); updateSelectedTeacherCount(); }
+        function toggleSelectAllTeachers(c) { document.querySelectorAll('.tch-check').forEach(cb => { cb.checked = c; if (c) selectedTeacherIds.add(cb.value); else selectedTeacherIds.delete(cb.value); }); updateSelectedTeacherCount(); }
+        function updateSelectedTeacherCount() { document.getElementById('selected-teacher-count').textContent = selectedTeacherIds.size; }
+        function upsertTeacherRows(rows) { let count = 0; rows.forEach(r => { if (!r.name || !r.className || !r.pin) return; const ex = db.teachers.find(t => t.className === r.className || t.name === r.name); if (ex) { ex.name = r.name; ex.className = r.className; ex.pin = r.pin; } else db.teachers.push({ id: 'T' + Date.now() + '_' + count, name: r.name, className: r.className, pin: r.pin }); count++; }); return count; }
+        function handleBatchAddTeachers() { const raw = document.getElementById('ta-batch-textarea').value.trim(); if (!raw) return alert('請輸入導師資料'); const rows = raw.split(/\r?\n/).map(line => { const p = line.split(/[,\t，]/).map(s => s.trim()); return { name: p[0], className: p[1], pin: p[2] }; }).filter(r => r.name && r.className && r.pin); const count = upsertTeacherRows(rows); saveDB(); renderAdminAll(); document.getElementById('ta-import-status').textContent = `已批次新增／更新 ${count} 位導師`; }
+        function handleTeacherFileUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = evt => { try { const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' }); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }); const parsed = []; rows.forEach((row, idx) => { if (!row || row.length < 3) return; const name = String(row[0] || '').trim(), className = String(row[1] || '').trim(), pin = String(row[2] || '').trim(); if (!name || !className || !pin || (idx === 0 && (name.includes('姓名') || className.includes('班級')))) return; parsed.push({ name, className, pin }); }); const count = upsertTeacherRows(parsed); saveDB(); renderAdminAll(); document.getElementById('ta-import-status').textContent = `匯入完成：${count} 位導師`; } catch { document.getElementById('ta-import-status').textContent = '解析失敗'; } e.target.value = ''; }; r.readAsArrayBuffer(f); }
+        function batchUpdateTeachers(type) { if (!selectedTeacherIds.size) return alert('請先勾選導師'); let count = 0; db.teachers.forEach(t => { if (!selectedTeacherIds.has(t.id)) return; if (type === 'class') { const v = document.getElementById('batch-t-class-input').value.trim(); if (!v) return; t.className = v; count++; } else if (type === 'pin') { const v = document.getElementById('batch-t-pin-input').value.trim(); if (!v) return; t.pin = v; count++; } else if (type === 'prefix') { const v = document.getElementById('batch-t-prefix-input').value.trim(); if (!v) return; t.pin = v + t.pin; count++; } }); if (!count) return alert('請輸入修改內容'); saveDB(); renderAdminAll(); alert(`已批次更新 ${count} 位導師`); }
+        function batchDeleteTeachers() { if (!selectedTeacherIds.size) return alert('請先勾選導師'); if (!confirm(`確定刪除 ${selectedTeacherIds.size} 位導師？`)) return; db.teachers = db.teachers.filter(t => !selectedTeacherIds.has(t.id)); selectedTeacherIds.clear(); saveDB(); renderAdminAll(); }
+        function downloadTeacherSampleCSV() { const csv = '\uFEFF導師姓名,負責班級,登入密碼\n丙班導師,6年丙班,3333\n丁班導師,6年丁班,4444'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = '導師帳號範例.csv'; a.click(); }
+        function renderStudentTable() { const filter = document.getElementById('student-class-filter').value; const rows = filter === 'ALL' ? db.students : db.students.filter(s => (s.className || '未分班') === filter); document.getElementById('t-students-tbody').innerHTML = rows.map(s => `<tr class="hover:bg-paper/60"><td class="px-3 py-2.5"><input type="checkbox" class="stu-check" value="${s.id}" ${selectedStudentIds.has(s.id) ? 'checked' : ''} onchange="toggleStudentSelect('${s.id}', this.checked)"></td><td class="px-4 py-2.5 font-bold">${s.id}</td><td class="px-4 py-2.5">${s.name}</td><td class="px-4 py-2.5">${s.className || '未分班'}</td><td class="px-4 py-2.5 font-mono">${s.pin}</td><td class="px-4 py-2.5 font-black text-sage-dark">${s.points} 幣</td><td class="px-4 py-2.5 text-right"><button type="button" onclick="deleteStudent('${s.id}')" class="text-coral font-bold">刪除</button></td></tr>`).join(''); updateSelectedCount(); }
+        function toggleStudentSelect(id, c) { if (c) selectedStudentIds.add(id); else selectedStudentIds.delete(id); updateSelectedCount(); }
+        function toggleSelectAllStudents(c) { document.querySelectorAll('.stu-check').forEach(cb => { cb.checked = c; if (c) selectedStudentIds.add(cb.value); else selectedStudentIds.delete(cb.value); }); updateSelectedCount(); }
+        function updateSelectedCount() { document.getElementById('selected-student-count').textContent = selectedStudentIds.size; }
+        function batchUpdateStudents(type) { if (!selectedStudentIds.size) return alert('請先勾選學生'); let count = 0; db.students.forEach(s => { if (!selectedStudentIds.has(s.id)) return; if (type === 'class') { const v = document.getElementById('batch-class-input').value.trim(); if (!v) return; s.className = v; count++; } else if (type === 'pin') { const v = document.getElementById('batch-pin-input').value.trim(); if (!v) return; s.pin = v; count++; } else if (type === 'coins') { const v = parseInt(document.getElementById('batch-coin-input').value, 10); if (isNaN(v)) return; s.points = Math.max(0, s.points + v); count++; } }); if (!count) return alert('請輸入修改內容'); saveDB(); renderAdminAll(); alert(`已批次更新 ${count} 位學生`); }
+        function batchDeleteStudents() { if (!selectedStudentIds.size) return alert('請先勾選學生'); if (!confirm(`確定刪除 ${selectedStudentIds.size} 位學生？`)) return; db.students = db.students.filter(s => !selectedStudentIds.has(s.id)); selectedStudentIds.clear(); saveDB(); renderAdminAll(); }
+        function handleSaveTeacherAccount(e) { e.preventDefault(); const name = document.getElementById('ta-name').value.trim(), className = document.getElementById('ta-class').value.trim(), pin = document.getElementById('ta-pin').value.trim(); if (!name || !className || !pin) return; if (db.teachers.some(t => t.pin === pin)) return alert('此密碼已被其他導師使用'); db.teachers.push({ id: 'T' + Date.now(), name, className, pin }); saveDB(); e.target.reset(); renderAdminAll(); }
+        function editTeacherPin(id) { const t = db.teachers.find(x => x.id === id); if (!t) return; const nextPin = prompt(`請輸入 ${t.name}（${t.className}）的新密碼：`, t.pin); if (!nextPin || !nextPin.trim()) return; t.pin = nextPin.trim(); saveDB(); renderAdminAll(); }
+        function deleteTeacherAccount(id) { if (!confirm('確定刪除此導師帳號？')) return; db.teachers = db.teachers.filter(t => t.id !== id); selectedTeacherIds.delete(id); saveDB(); renderAdminAll(); }
+        function handleChangeAdminPin(e) { e.preventDefault(); const oldP = document.getElementById('sec-old-pin').value.trim(), newP = document.getElementById('sec-new-pin').value.trim(), confP = document.getElementById('sec-confirm-pin').value.trim(), msg = document.getElementById('sec-msg'); if (oldP !== String(db.adminPin)) { msg.textContent = '目前密碼不正確'; msg.className = 'text-xs font-bold text-coral'; msg.classList.remove('hidden'); return; } if (newP !== confP) { msg.textContent = '兩次輸入的新密碼不一致'; msg.className = 'text-xs font-bold text-coral'; msg.classList.remove('hidden'); return; } db.adminPin = newP; saveDB(); e.target.reset(); msg.textContent = '校管理者密碼已更新！'; msg.className = 'text-xs font-bold text-sage-dark'; msg.classList.remove('hidden'); }
+        function syncTeacherSelectByBarcode(v) { const f = getScopedStudents().find(s => s.id.toUpperCase() === v.trim().toUpperCase()); if (f) { document.getElementById('t-student-select').value = f.id; syncDirectPointsSelect(); } }
+        function setPointDelta(n) { document.getElementById('t-points-input').value = n; updateCoinPreview(); }
+        function updateCoinPreview() { const r = parseInt(document.getElementById('t-points-input').value, 10) || 0; document.getElementById('t-coin-preview').textContent = `${r * POINT_TO_COIN >= 0 ? '+' : ''}${r * POINT_TO_COIN} 仙草幣`; }
+        function handleGiftImageUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = evt => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); const s = Math.min(1, 480 / img.width); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); tempGiftImageData = c.toDataURL('image/jpeg', 0.72); const p = document.getElementById('g-image-preview'); p.src = tempGiftImageData; p.classList.remove('hidden'); }; img.src = evt.target.result; }; r.readAsDataURL(f); }
+        function handleSaveGift(e) { e.preventDefault(); const editId = document.getElementById('g-edit-id').value, name = document.getElementById('g-name').value.trim(), points = parseInt(document.getElementById('g-price').value, 10) || 1, stock = parseInt(document.getElementById('g-stock').value, 10) || 0; if (editId) { const g = db.gifts.find(x => x.id === editId); if (g) { g.name = name; g.points = points; g.stock = stock; if (tempGiftImageData) g.image = tempGiftImageData; } } else db.gifts.push({ id: 'G' + Date.now(), name, points, stock, image: tempGiftImageData || 'https://placehold.co/400x260/F4F1DE/3D405B?text=Gift' }); saveDB(); resetGiftForm(); renderAdminAll(); }
+        function editGift(id) { const g = db.gifts.find(x => x.id === id); if (!g) return; document.getElementById('g-edit-id').value = g.id; document.getElementById('g-name').value = g.name; document.getElementById('g-price').value = g.points; document.getElementById('g-stock').value = g.stock; tempGiftImageData = ''; document.getElementById('g-submit-btn').textContent = '儲存修改'; document.getElementById('g-cancel-btn').classList.remove('hidden'); }
+        function resetGiftForm() { document.getElementById('g-edit-id').value = ''; document.getElementById('g-name').value = ''; document.getElementById('g-price').value = 50; document.getElementById('g-stock').value = 10; document.getElementById('g-image-file').value = ''; document.getElementById('g-image-preview').classList.add('hidden'); tempGiftImageData = ''; document.getElementById('g-submit-btn').textContent = '＋ 新增獎品'; document.getElementById('g-cancel-btn').classList.add('hidden'); }
+        function deleteGift(id) { if (!confirm('確定刪除？')) return; db.gifts = db.gifts.filter(x => x.id !== id); saveDB(); renderAdminAll(); }
+        function toggleOrderDelivered(id) {
             const o = db.orders.find(x => x.id === id);
             if (!o) return;
-            o.status = status;
+            o.delivered = !o.delivered;
+            const rec = db.lottery.results.find(r => r.orderId === id);
+            if (rec) rec.claimed = o.delivered;
             saveDB();
-            renderOrdersTab();
-            showToast(`已更新為「${status}」`);
+            renderAdminAll();
+            if (currentStudent && !document.getElementById('view-store').classList.contains('hidden')) renderStore();
         }
-        function clearOperationLogsOnly() {
-            if (!confirm('確定只清除兌換與入帳操作紀錄嗎？')) return;
-            db.orders = [];
-            db.pointLogs = [];
-            saveDB();
-            renderOrdersTab();
-            renderPointsTab();
-            showToast('已清除操作紀錄');
-        }
+        function handleManualAddStudent(e) { e.preventDefault(); const id = document.getElementById('m-id').value.trim().toUpperCase(), name = document.getElementById('m-name').value.trim(), className = document.getElementById('m-class').value.trim() || '未分班', pin = document.getElementById('m-pin').value.trim() || '1234', points = parseInt(document.getElementById('m-points').value, 10) || 0; const ex = db.students.find(s => s.id.toUpperCase() === id); if (ex) { ex.name = name; ex.className = className; ex.pin = pin; } else db.students.push({ id, name, className, pin, points, tickets: 0 }); saveDB(); e.target.reset(); document.getElementById('m-class').value = className; renderAdminAll(); }
+        function deleteStudent(id) { if (!confirm(`刪除 ${id}？`)) return; db.students = db.students.filter(s => s.id !== id); selectedStudentIds.delete(id); saveDB(); renderAdminAll(); }
+        function downloadSampleCSV() { const csv = '\uFEFF條碼編號,姓名,存摺密碼,初始仙草幣,班級\nS01,王小明,1234,100,6年甲班\nS02,陳小花,5678,200,6年甲班\nS03,林大寶,0000,60,6年乙班'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = '學生名單範例.csv'; a.click(); }
+        function handleStudentFileUpload(e) { const f = e.target.files[0]; if (!f) return; const status = document.getElementById('import-status'), mode = document.querySelector('input[name="importMode"]:checked').value, r = new FileReader(); r.onload = evt => { try { const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' }); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }); const parsed = []; rows.forEach((row, idx) => { if (!row || row.length < 2) return; const c0 = String(row[0] || '').trim(), c1 = String(row[1] || '').trim(); if (!c0 || !c1 || (idx === 0 && (c0.includes('條碼') || c1.includes('姓名')))) return; parsed.push({ id: c0.toUpperCase(), name: c1, pin: String(row[2] || '1234').trim(), points: parseInt(row[3], 10) || 0, className: String(row[4] || '未分班').trim() || '未分班', tickets: 0 }); }); if (!parsed.length) { status.textContent = '找不到有效資料'; status.className = 'text-xs font-bold text-coral'; status.classList.remove('hidden'); return; } if (mode === 'replace') db.students = parsed; else parsed.forEach(p => { const ex = db.students.find(s => s.id.toUpperCase() === p.id); if (ex) { ex.name = p.name; ex.pin = p.pin; ex.className = p.className; } else db.students.push(p); }); saveDB(); renderAdminAll(); status.textContent = `匯入成功（共 ${db.students.length} 人）`; status.className = 'text-xs font-bold text-sage-dark'; status.classList.remove('hidden'); } catch { status.textContent = '解析失敗'; status.className = 'text-xs font-bold text-coral'; status.classList.remove('hidden'); } e.target.value = ''; }; r.readAsArrayBuffer(f); }
 
-        // Security & Reset
-        function handleChangeAdminPin(e) {
-            e.preventDefault();
-            const oldPin = document.getElementById('sec-old-pin').value.trim();
-            const newPin = document.getElementById('sec-new-pin').value.trim();
-            const confirmPin = document.getElementById('sec-confirm-pin').value.trim();
-            const msg = document.getElementById('sec-msg');
-            msg.classList.remove('hidden');
-            if (oldPin !== String(db.adminPin)) { msg.textContent = '目前密碼錯誤'; msg.className = 'text-xs font-bold text-coral'; return; }
-            if (newPin !== confirmPin) { msg.textContent = '兩次新密碼不一致'; msg.className = 'text-xs font-bold text-coral'; return; }
-            db.adminPin = newPin;
-            e.target.reset();
-            saveDB();
-            msg.textContent = '管理者密碼已更新';
-            msg.className = 'text-xs font-bold text-sage-dark';
-        }
-        function resetAllDataAndLogs() {
-            if (!confirm('確定要恢復預設資料並清除所有紀錄嗎？')) return;
-            db = structuredClone(DEFAULT_DATA);
-            saveDB();
-            renderAdmin();
-            showToast('已全部恢復重置');
-        }
-
-        renderQuickStudents();
+        migrateWishesAutoTransfer();
+        checkAutoLotteryIfDue();
+        goHome();
         syncFromCloud(false);
     </script>
 </body>
